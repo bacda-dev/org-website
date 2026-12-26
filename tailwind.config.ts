@@ -1,7 +1,8 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * BACDA design tokens — "Kinetic Editorial / Concert-Hall Noir" revamp.
+ * BACDA design tokens — v2 "Concert-Hall Glass" (see STYLE.md).
+ * Evolved from v1 "Kinetic Editorial / Concert-Hall Noir".
  *
  * Direction: dark-dominant editorial (ink ground, amber logo accent, paper
  * cream as secondary surface). Dance photography reads on ink; the warm logo
@@ -11,9 +12,10 @@ import type { Config } from 'tailwindcss';
  * Value assignments:
  *   ink            = #0B0B0E  (primary ground — near-black, warm shift)
  *   cream          = #F5F0E6  (paper light — for inverse sections)
- *   burgundy       = #E08D2F  (WARM AMBER — matches logo gradient mid-tone;
- *                              7.1:1 on ink for WCAG AA)
- *   burgundy.dark  = #C27017  (hover / active — 8.2:1 on ink)
+ *   amber          = #E08D2F  (WARM AMBER — logo gradient mid-tone; ≈7.1:1 on ink)
+ *   amber.dark     = #C27017  (hover / active — ≈5.3:1 on ink)
+ *   amber.light    = #F3B26B  (small amber text on glass — ≈9:1 on glass floor)
+ *   burgundy       = alias of amber (historical token name)
  *   gold           = #F4B860  (logo highlight; decorative-only)
  *
  * Typography: Fraunces (display) + Inter Tight (body) + JetBrains Mono
@@ -34,7 +36,13 @@ const config: Config = {
         md: '2rem',
         lg: '3rem',
       },
+      // Full breakpoint ladder so the md/lg padding keys actually apply
+      // (previously only '2xl' existed, leaving 1.25rem gutters on desktop).
       screens: {
+        sm: '640px',
+        md: '768px',
+        lg: '1024px',
+        xl: '1280px',
         '2xl': '1440px',
       },
     },
@@ -53,10 +61,16 @@ const config: Config = {
           200: '#EAE3D3',
         },
         // Primary accent — warm amber derived from the BACDA logo gradient.
-        // Token name "burgundy" retained so upstream refs keep resolving.
+        amber: {
+          DEFAULT: '#E08D2F',
+          dark: '#C27017',
+          light: '#F3B26B',
+        },
+        // Historical alias — "burgundy" resolves to the same amber values.
         burgundy: {
           DEFAULT: '#E08D2F',
           dark: '#C27017',
+          light: '#F3B26B',
         },
         // Logo highlight gold — decorative only.
         gold: '#F4B860',
@@ -133,6 +147,10 @@ const config: Config = {
         md: '6px',
         lg: '10px',
         xl: '14px',
+        // Glass surfaces (STYLE.md §6). Photos keep 2–4px corners.
+        'glass-sm': '12px',
+        glass: '20px',
+        'glass-lg': '28px',
       },
       boxShadow: {
         sm: '0 1px 2px 0 rgb(0 0 0 / 0.30)',
@@ -140,6 +158,8 @@ const config: Config = {
         md: '0 10px 30px -6px rgb(0 0 0 / 0.45)',
         lg: '0 24px 60px -12px rgb(0 0 0 / 0.55)',
         glow: '0 0 40px -8px rgb(224 141 47 / 0.35)',
+        glass: '0 24px 60px -18px rgb(0 0 0 / 0.60), 0 2px 6px rgb(0 0 0 / 0.35)',
+        'glass-hi': 'inset 0 1px 0 rgb(255 255 255 / 0.16)',
       },
       keyframes: {
         'accordion-down': {

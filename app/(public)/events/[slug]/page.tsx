@@ -18,9 +18,10 @@ import {
   getAllEvents,
 } from '@/lib/fetchers/events';
 import { getEventPhotos, getEventVideos } from '@/lib/fetchers/gallery';
-import { storageUrl } from '@/lib/utils';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+import { SITE_URL } from '@/lib/site';
+import { stripMarkdown, truncate } from '@/lib/text';
+import { cn, resolveMediaUrl, storageUrl } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 export const dynamicParams = true;
 
@@ -36,13 +37,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const event = await getEventBySlug(params.slug);
   if (!event) return { title: 'Event not found' };
-  const poster = resolvePoster(event.poster_url);
+  const poster = absolutePoster(event.poster_url);
   const title = event.subtitle
     ? `${event.title} — ${event.subtitle}`
     : event.title;
-  const description =
-    event.description?.slice(0, 200) ??
-    `${event.title} — a Bay Area Creative Dance Academy production.`;
+  const description = event.description
+    ? truncate(stripMarkdown(event.description), 160)
+    : `${event.title} — a Bay Area Creative Dance Academy production.`;
   return {
     title,
     description,
@@ -52,9 +53,8 @@ export async function generateMetadata({
       description,
       url: `${SITE_URL}/events/${event.slug}`,
       type: 'article',
-      ...(poster && {
-        images: [{ url: poster, width: 1200, height: 630 }],
-      }),
+      // Poster dimensions are unknown — don't claim 1200×630.
+      ...(poster && { images: [{ url: poster }] }),
     },
     twitter: {
       card: 'summary_large_image',
@@ -111,13 +111,11 @@ export default async function EventDetailPage({
       />
 
       {event.description && (
-        <section className="relative bg-ink py-20 md:py-28">
+        <section aria-labelledby="notes-heading" className="relative bg-ink py-16 md:py-24">
           <div className="container">
-            <Reveal className="mx-auto max-w-3xl border-t border-cream/10 pt-10">
-              <p className="label-eyebrow">Program notes</p>
-            </Reveal>
-            <Reveal delay={0.05} className="mx-auto max-w-3xl">
-              <article className="mt-10 leading-relaxed text-cream/80 [&_em]:italic [&_p]:mt-6 [&_p:first-child]:mt-0 [&_strong]:text-cream [&_strong]:font-semibold">
+            <Reveal className="glass mx-auto max-w-3xl rounded-glass-lg p-7 md:p-12">
+              <h2 id="notes-heading" className="label-eyebrow">Program notes</h2>
+              <article className="mt-8 leading-relaxed text-cream/85 [&_em]:italic [&_p]:mt-6 [&_p:first-child]:mt-0 [&_strong]:font-semibold [&_strong]:text-cream">
                 <ReactMarkdown
                   components={{
                     p: ({ children }) => (
@@ -134,25 +132,19 @@ export default async function EventDetailPage({
       )}
 
       {primaryYoutubeId && (
-        <section className="relative bg-ink-100 py-20 md:py-28">
+        <section aria-labelledby="film-heading" className="relative bg-ink py-16 md:py-24">
           <div className="container">
-            <Reveal className="flex items-center gap-4 border-b border-cream/10 pb-6">
-              <span className="font-mono text-[0.68rem] uppercase tracking-[0.32em] text-cream/40">
-                Reel
-              </span>
+            <Reveal>
               <span className="label-eyebrow">On film</span>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h2 className="mt-10 display-md text-cream">
+              <h2 id="film-heading" className="mt-4 display-md text-cream">
                 Watch the performance.
               </h2>
             </Reveal>
-            <Reveal delay={0.1}>
-              <div className="mt-10 overflow-hidden rounded-sm shadow-lg">
-                <YouTubePlayer
-                  id={primaryYoutubeId}
-                  title={event.title}
-                />
+            <Reveal delay={0.05}>
+              <div className="glass-static mt-10 rounded-glass-lg p-3">
+                <div className="overflow-hidden rounded">
+                  <YouTubePlayer id={primaryYoutubeId} title={event.title} />
+                </div>
               </div>
             </Reveal>
           </div>
@@ -160,15 +152,15 @@ export default async function EventDetailPage({
       )}
 
       {event.collaborators && event.collaborators.length > 0 && (
-        <section className="relative bg-ink py-20">
+        <section aria-labelledby="collab-heading" className="relative bg-ink py-12">
           <div className="container">
-            <Reveal className="mx-auto max-w-4xl border-t border-cream/10 pt-8">
-              <p className="label-eyebrow-muted">Collaborators</p>
-              <ul className="mt-6 flex flex-wrap gap-2">
+            <Reveal className="mx-auto max-w-3xl">
+              <h2 id="collab-heading" className="label-eyebrow-muted">Collaborators</h2>
+              <ul className="mt-5 flex flex-wrap gap-2">
                 {event.collaborators.map((c) => (
                   <li
                     key={c}
-                    className="rounded-full border border-cream/20 px-4 py-1.5 text-sm text-cream/80"
+                    className="glass-thin rounded-full px-4 py-2 text-sm text-cream/90"
                   >
                     {c}
                   </li>
@@ -180,23 +172,18 @@ export default async function EventDetailPage({
       )}
 
       {galleryPhotos.length > 0 && (
-        <section className="relative bg-ink py-20 md:py-28">
+        <section aria-labelledby="photos-heading" className="relative bg-ink py-16 md:py-24">
           <div className="container">
-            <Reveal className="flex items-center justify-between border-b border-cream/10 pb-6">
-              <div className="flex items-center gap-4">
-                <span className="font-mono text-[0.68rem] uppercase tracking-[0.32em] text-cream/40">
-                  Gallery
-                </span>
+            <Reveal className="flex items-end justify-between gap-6">
+              <div>
                 <span className="label-eyebrow">From the stage</span>
+                <h2 id="photos-heading" className="mt-4 display-md text-cream">
+                  Moments, captured.
+                </h2>
               </div>
-              <span className="font-mono text-[0.68rem] uppercase tracking-[0.28em] text-cream/45">
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.28em] text-cream/75">
                 {galleryPhotos.length} photos
               </span>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h2 className="mt-10 display-md text-cream">
-                Moments, captured.
-              </h2>
             </Reveal>
             <div className="mt-14">
               <PhotoGallery photos={galleryPhotos} variant="grid" />
@@ -205,21 +192,18 @@ export default async function EventDetailPage({
         </section>
       )}
 
-      <section className="relative bg-ink-100 py-20">
-        <div className="container flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+      <section className="relative bg-ink pb-24 pt-8">
+        <div className="container flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
           <Link
             href="/events"
-            className="group inline-flex items-center gap-2 font-display text-2xl text-cream transition-colors hover:text-burgundy md:text-3xl"
+            className={cn(buttonVariants({ variant: 'glass', size: 'lg' }), 'gap-3 px-6 font-display text-lg')}
           >
-            <ArrowLeft
-              className="size-5 text-cream/60 transition-transform group-hover:-translate-x-1 group-hover:text-burgundy"
-              aria-hidden="true"
-            />
+            <ArrowLeft aria-hidden="true" />
             Back to all events
           </Link>
           <Link
             href="/gallery"
-            className="group inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.28em] text-cream/55 transition-colors hover:text-cream"
+            className="group inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.28em] text-cream/80 transition-colors hover:text-cream"
           >
             Browse the full gallery
             <ArrowUpRight
@@ -237,7 +221,7 @@ export default async function EventDetailPage({
         venueName={event.venue_name ?? undefined}
         venueAddress={event.venue_address ?? undefined}
         description={event.description ?? undefined}
-        imageUrl={poster ?? undefined}
+        imageUrl={absolutePoster(event.poster_url) ?? undefined}
         ticketUrl={event.ticket_url ?? undefined}
         isPast={isPast}
       />
@@ -259,7 +243,13 @@ export default async function EventDetailPage({
   );
 }
 
+/** Poster URL for <Image> (site-relative paths stay relative). */
 function resolvePoster(value: string | null): string | null {
-  if (!value) return null;
-  return value.startsWith('http') ? value : storageUrl('posters', value);
+  return resolveMediaUrl('posters', value);
+}
+
+/** Absolute poster URL for Open Graph / JSON-LD. */
+function absolutePoster(value: string | null): string | null {
+  const url = resolvePoster(value);
+  return url && url.startsWith('/') ? `${SITE_URL}${url}` : url;
 }

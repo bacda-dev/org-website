@@ -57,6 +57,15 @@ async function fetchAll(): Promise<EventRow[]> {
   return rows.length > 0 ? rows : allFallback();
 }
 
+/**
+ * Canonical slug → legacy DB slug. `/events/raabdta-2018` 301-redirects to
+ * `/events/raabta-2018` (next.config.js); if a database was seeded before
+ * the rename, the canonical URL still resolves the old row.
+ */
+const LEGACY_SLUG_ALIASES: Record<string, string> = {
+  'raabta-2018': 'raabdta-2018',
+};
+
 async function fetchBySlug(slug: string): Promise<EventRow | null> {
   const supabase = createPublicReadClient();
   const { data, error } = await supabase
@@ -65,7 +74,18 @@ async function fetchBySlug(slug: string): Promise<EventRow | null> {
     .eq('slug', slug)
     .maybeSingle();
   if (error) return getFallbackEventBySlug(slug);
-  return (data as EventRow | null) ?? getFallbackEventBySlug(slug);
+  if (data) return data as EventRow;
+
+  const legacy = LEGACY_SLUG_ALIASES[slug];
+  if (legacy) {
+    const { data: aliased } = await supabase
+      .from('events')
+      .select('*')
+      .eq('slug', legacy)
+      .maybeSingle();
+    if (aliased) return { ...(aliased as EventRow), slug };
+  }
+  return getFallbackEventBySlug(slug);
 }
 
 async function fetchFeatured(): Promise<EventRow | null> {

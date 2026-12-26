@@ -5,7 +5,7 @@ import { OrganizationSchema } from '@/lib/seo/json-ld';
 import './globals.css';
 
 /**
- * Root layout — "Kinetic Editorial / Concert-Hall Noir" revamp.
+ * Root layout — v2 "Concert-Hall Glass" (single dark theme, no toggle).
  *
  * Font stack:
  *   - Fraunces (display) — characterful serif with strong italic voice.

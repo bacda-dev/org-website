@@ -1,225 +1,163 @@
 import Link from 'next/link';
-import { Facebook, Instagram, Youtube, Mail, ArrowUpRight } from 'lucide-react';
-import { Logo } from '@/components/brand/logo';
+import { Facebook, Instagram, Youtube, Mail, ArrowUpRight, MapPin } from 'lucide-react';
+import {
+  CONTACT_EMAIL,
+  FACEBOOK_URL,
+  INSTAGRAM_URL,
+  NAV_LINKS,
+  YOUTUBE_URL,
+  type ProductionLink,
+} from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { Logo } from '@/components/brand/logo';
+import { AmbientField } from './ambient-field';
 
 /**
- * Site footer — concert-hall noir.
+ * Site footer — Concert-Hall Glass.
  *
- * Structure:
- *   1. Hairline + marquee ticker of past production titles
- *   2. Oversized tagline + brand block + columns
- *   3. Legal strip
+ *   1. Glass top edge + "Past productions" chips. Every chip links to its
+ *      own /events/<slug> page (pairs come from the public layout).
+ *   2. One static-glass panel: brand block, explore links, connect.
+ *   3. Legal strip.
  *
- * The marquee establishes continuity with the nav's ticker strip and doubles
- * as a proof-of-work badge for a company with 20+ productions. Runs infinitely
- * via pure CSS; pauses under `prefers-reduced-motion`.
+ * Chips are static (no backdrop-filter) because there are 20+ of them.
  */
 const SOCIALS = [
-  {
-    label: 'Facebook',
-    href: 'https://www.facebook.com/BayAreaCreativeDanceAcademy',
-    Icon: Facebook,
-  },
-  {
-    label: 'Instagram',
-    href: 'https://www.instagram.com/bayareacreativedanceacademy',
-    Icon: Instagram,
-  },
-  {
-    label: 'YouTube',
-    href: 'https://www.youtube.com/channel/UCPYZ8dOpCwy-bFLRqoiX90g',
-    Icon: Youtube,
-  },
+  { label: 'Facebook', href: FACEBOOK_URL, Icon: Facebook },
+  { label: 'Instagram', href: INSTAGRAM_URL, Icon: Instagram },
+  { label: 'YouTube', href: YOUTUBE_URL, Icon: Youtube },
 ] as const;
-
-const CONTACT_EMAIL = 'contactus@bayareacreativedancers.org';
 
 export interface FooterProps {
   donateUrl?: string | null;
-  marqueeTitles?: string[];
+  productions?: ProductionLink[];
 }
 
-export function Footer({ donateUrl, marqueeTitles = [] }: FooterProps) {
+export function Footer({ donateUrl, productions = [] }: FooterProps) {
   const showDonate = Boolean(donateUrl && donateUrl.trim().length > 0);
   const year = new Date().getFullYear();
 
-  // Map each title to the event-detail page where photos, YouTube embeds,
-  // and program notes for that production are gathered. Labels that don't
-  // resolve via the DB fall back to this seed list + slug map below.
-  const titleToSlug: Record<string, string> = {
-    'Tasher Desh': 'tasher-desh',
-    'NABC 2009': 'nabc-2009-opening',
-    'OMG — Oh My God': 'omg-2014',
-    'Kalamahotsav 2014': 'kalamahotsav-2014',
-    Chirosokha: 'chirosokha-2015',
-    Chitra: 'chitra-enacte-2017',
-    Raabta: 'raabdta-2018',
-    Bodhayon: 'bodhayon-2020',
-    'Kingdom Of Dreams': 'kingdom-of-dreams-2025',
-  };
-
-  const titles =
-    marqueeTitles.length > 0
-      ? marqueeTitles
-      : [
-          'Tasher Desh',
-          'NABC 2009',
-          'OMG — Oh My God',
-          'Kalamahotsav 2014',
-          'Chirosokha',
-          'Chitra',
-          'Raabta',
-          'Bodhayon',
-          'Kingdom Of Dreams',
-        ];
-
-  const productionHref = (title: string): string => {
-    const slug = titleToSlug[title];
-    return slug ? `/events/${slug}` : '/events';
-  };
-
   return (
-    <footer className="relative overflow-hidden bg-ink text-cream">
-      {/* Past productions — each title links to its event detail page */}
-      <div className="border-y border-cream/10">
-        <div className="container flex flex-col gap-3 py-6 md:flex-row md:items-baseline md:gap-6">
-          <span className="label-eyebrow-muted shrink-0">
-            Past productions
-          </span>
-          <p className="text-sm leading-relaxed text-cream/55">
-            {titles.map((t, i) => (
-              <span key={`${t}-${i}`}>
+    <footer className="relative isolate overflow-hidden bg-ink text-cream">
+      <AmbientField variant="stage" />
+      <div aria-hidden="true" className="hairline-amber relative" />
+
+      {productions.length > 0 && (
+        <div className="container relative pt-14">
+          <h2 className="label-eyebrow-muted">Past productions</h2>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {productions.map((p) => (
+              <li key={p.slug}>
                 <Link
-                  href={productionHref(t)}
-                  className="underline-offset-4 transition-colors hover:text-burgundy hover:underline focus-visible:text-burgundy focus-visible:underline focus-visible:outline-none"
+                  href={`/events/${p.slug}`}
+                  className={cn(
+                    'inline-flex items-center rounded-full border border-cream/15 bg-ink/70 px-3.5 py-1.5',
+                    'text-sm text-cream/80 shadow-glass-hi transition-colors',
+                    'hover:border-amber/50 hover:text-cream'
+                  )}
                 >
-                  {t}
-                </Link>
-                {i < titles.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="mx-3 text-cream/20"
-                  >
-                    /
-                  </span>
-                )}
-              </span>
-            ))}
-          </p>
-        </div>
-      </div>
-
-      <div className="container grid gap-14 py-16 md:grid-cols-12 md:gap-10 md:py-24">
-        {/* Brand block */}
-        <div className="md:col-span-5">
-          <Logo
-            size="2xl"
-            className="drop-shadow-[0_8px_32px_rgba(245,166,35,0.25)]"
-          />
-          <p className="mt-8 font-display text-3xl leading-tight text-cream md:text-4xl">
-            Foster the Love of Dance.
-          </p>
-          <p className="mt-6 max-w-sm text-sm leading-relaxed text-cream/65">
-            A non-profit dedicated to passing on classical, contemporary,
-            and fusion Indian dance to generations to come.
-          </p>
-
-          <div className="mt-8 flex items-center gap-2">
-            {SOCIALS.map(({ label, href, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className={cn(
-                  'inline-flex h-11 w-11 items-center justify-center rounded-full',
-                  'border border-cream/20 text-cream/75 transition-all',
-                  'hover:border-burgundy hover:text-burgundy',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2 focus-visible:ring-offset-ink'
-                )}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Explore */}
-        <nav aria-label="Footer navigation" className="md:col-span-3">
-          <h2 className="label-eyebrow-muted">Explore</h2>
-          <ul
-            className={cn(
-              'mt-6 flex flex-wrap gap-x-6 gap-y-3 font-display text-base',
-              'md:mt-8 md:flex-col md:gap-y-4 md:text-lg'
-            )}
-          >
-            {[
-              { href: '/about', label: 'About' },
-              { href: '/events', label: 'Events' },
-              { href: '/gallery', label: 'Gallery' },
-              { href: '/contact', label: 'Contact' },
-            ].map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className="group inline-flex items-baseline gap-1 text-cream/85 transition-colors hover:text-burgundy"
-                >
-                  {l.label}
-                  <ArrowUpRight
-                    className="size-3.5 translate-y-[-2px] text-cream/30 transition-colors group-hover:text-burgundy"
-                    aria-hidden="true"
-                  />
+                  {p.title}
                 </Link>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
+      )}
 
-        {/* Connect + Donate */}
-        <div className="md:col-span-4">
-          <h2 className="label-eyebrow-muted">Connect</h2>
-          <ul className="mt-8 space-y-4 text-sm">
-            <li>
+      <div className="container relative py-14 md:py-20">
+        <div className="glass-static grid gap-12 rounded-glass-lg p-8 md:grid-cols-12 md:gap-10 md:p-12">
+          {/* Brand block */}
+          <div className="md:col-span-5">
+            <Logo size="2xl" className="logo-glow" />
+            <p className="mt-6 font-display text-3xl leading-tight text-cream md:text-4xl">
+              Foster the Love of Dance.
+            </p>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/75">
+              Bay Area Creative Dance Academy (BACDA) is a non-profit dedicated
+              to passing on classical, contemporary, and fusion Indian dance to
+              generations to come.
+            </p>
+            <ul className="mt-8 flex items-center gap-2">
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`BACDA on ${label}`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 bg-cream/[0.03] text-cream/85 shadow-glass-hi transition-colors hover:border-amber hover:text-amber-light"
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Explore */}
+          <nav aria-label="Footer navigation" className="md:col-span-3">
+            <h2 className="label-eyebrow-muted">Explore</h2>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-display text-lg md:flex-col md:gap-y-4">
+              {NAV_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className="group inline-flex items-baseline gap-1 text-cream/85 transition-colors hover:text-amber-light"
+                  >
+                    {l.label}
+                    <ArrowUpRight
+                      className="size-3.5 -translate-y-0.5 text-cream/60 transition-colors group-hover:text-amber-light"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Connect + Donate */}
+          <div className="md:col-span-4">
+            <h2 className="label-eyebrow-muted">Connect</h2>
+            <ul className="mt-6 space-y-4 text-sm">
+              <li>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="group inline-flex items-center gap-2 break-all text-cream/85 transition-colors hover:text-amber-light"
+                >
+                  <Mail className="size-4 shrink-0 text-amber-light" aria-hidden="true" />
+                  {CONTACT_EMAIL}
+                </a>
+              </li>
+              <li className="inline-flex items-center gap-2 text-cream/75">
+                <MapPin className="size-4 shrink-0 text-amber-light" aria-hidden="true" />
+                Fremont, California
+              </li>
+            </ul>
+
+            {showDonate && (
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="group inline-flex items-center gap-2 text-cream/85 transition-colors hover:text-burgundy"
+                href={donateUrl ?? '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-amber mt-8 inline-flex h-11 items-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.22em]"
               >
-                <Mail className="size-4 text-cream/50 group-hover:text-burgundy" aria-hidden="true" />
-                {CONTACT_EMAIL}
+                Support BACDA
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
-            </li>
-            <li className="text-cream/65">Fremont, California</li>
-          </ul>
-
-          {showDonate && (
-            <a
-              href={donateUrl ?? '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                'group mt-10 inline-flex items-center gap-2 rounded-full',
-                'bg-burgundy px-6 py-3 text-xs font-medium uppercase tracking-[0.22em] text-ink',
-                'transition-colors hover:bg-burgundy-dark',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2 focus-visible:ring-offset-ink'
-              )}
-            >
-              Support BACDA
-              <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-[-2px]" aria-hidden="true" />
-            </a>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-cream/10">
-        <div className="container flex flex-col items-start justify-between gap-3 py-6 text-xs text-cream/40 md:flex-row md:items-center">
+      <div className="relative border-t border-cream/10">
+        <div className="container flex flex-col items-start justify-between gap-3 py-6 text-xs text-cream/70 md:flex-row md:items-center">
           <p className="font-mono uppercase tracking-[0.22em]">
             &copy; {year} Bay Area Creative Dance Academy
           </p>
-          <span className="font-mono tracking-[0.32em] text-cream/40">
-            B · A · C · D · A
-          </span>
+          <p className="font-mono tracking-[0.32em]">
+            <span aria-hidden="true">B · A · C · D · A</span>
+            <span className="sr-only">BACDA</span>
+          </p>
         </div>
       </div>
     </footer>

@@ -1,12 +1,11 @@
-import { Reveal } from '@/components/sections/reveal';
+import { Reveal, RevealItem } from '@/components/sections/reveal';
 
 /**
- * StatsStrip — editorial number row that sits under the hero to establish
- * scale and credibility. Four cells on desktop, 2×2 on mobile. JetBrains
- * Mono eyebrows, Fraunces display numerals, hair-thin separators.
+ * StatsStrip — four static-glass tiles with Fraunces numerals.
  *
- * Values default to BACDA's actual footprint per PRD §2.1. The `items` prop
- * lets admin-driven copy override once we wire `home_content.stats` (future).
+ * Valid <dl>: each tile is a <div> containing only <dt>/<dd> (the detail
+ * line is a second <dd>). Values default to BACDA's footprint per PRD
+ * §2.1; `items` lets admin-driven copy override later.
  */
 export interface StatItem {
   label: string;
@@ -24,33 +23,30 @@ const DEFAULT_STATS: StatItem[] = [
 export function StatsStrip({ items }: { items?: StatItem[] }) {
   const stats = items && items.length > 0 ? items : DEFAULT_STATS;
   return (
-    <section
-      aria-label="BACDA at a glance"
-      className="relative border-y border-cream/10 bg-ink py-16 md:py-20"
-    >
+    <section aria-labelledby="stats-heading" className="relative bg-ink py-16 md:py-20">
       <div className="container">
         <Reveal>
-          <span className="label-eyebrow-muted">By the numbers</span>
+          <h2 id="stats-heading" className="label-eyebrow-muted">
+            By the numbers
+          </h2>
         </Reveal>
-        <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-10 md:mt-10 md:grid-cols-4 md:gap-y-0">
+        <dl className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-4 md:gap-4">
           {stats.map((s, i) => (
-            <Reveal
+            <RevealItem
               key={s.label}
               delay={i * 0.06}
-              className="relative md:pl-8 md:first:pl-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-cream/10"
+              className="glass-static flex flex-col rounded-glass p-5 md:p-7"
             >
-              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.3em] text-cream/45">
+              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.3em] text-cream/75">
                 {s.label}
               </dt>
-              <dd className="mt-3 font-display text-5xl leading-none tracking-tight text-cream md:text-6xl">
+              <dd className="order-first mb-4 font-display text-5xl leading-none tracking-tight text-cream md:text-6xl">
                 {s.value}
               </dd>
               {s.detail && (
-                <p className="mt-3 text-sm leading-relaxed text-cream/55">
-                  {s.detail}
-                </p>
+                <dd className="mt-2 text-sm leading-relaxed text-cream/75">{s.detail}</dd>
               )}
-            </Reveal>
+            </RevealItem>
           ))}
         </dl>
       </div>

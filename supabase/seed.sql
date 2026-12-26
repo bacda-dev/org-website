@@ -45,7 +45,7 @@ values
     'omg-2014',
     'OMG — Oh My God!',
     'Dance Theater Production (2014)',
-    E'A full-length dance theater production exploring faith, doubt, and the sacred in modern life. BACDA''s first fully-staged narrative work after NABC 2012.',
+    E'A full-length dance theater production exploring faith, doubt, and the sacred in modern life.',
     '2014-05-17',
     'Dougherty Valley High School, San Ramon, CA',
     'events/omg-2014/poster.jpg',
@@ -141,13 +141,13 @@ values
     array['Sugato Nag']
   ),
   (
-    'raabdta-2018',  -- slug retained for stable URLs; display name is "Raabta"
+    'raabta-2018',  -- canonical slug; /events/raabdta-2018 301-redirects here (next.config.js)
     'Raabta',
-    'Maiden BACDA Production (2018)',
-    E'*Raabta* — "connection" — was BACDA''s first self-branded full-length production after years of collaboration work. An evening-length exploration of the threads that bind generations, geographies, and dance traditions.',
+    'BACDA original production (2018)',
+    E'*Raabta* — "connection" — a BACDA full-length production. An evening-length exploration of the threads that bind generations, geographies, and dance traditions.',
     '2018-03-10',
     'San Jose, CA',
-    'events/raabdta-2018/poster.jpg',
+    'events/raabta-2018/poster.jpg',
     'past',
     array['Dalia Sen']
   ),
@@ -242,21 +242,23 @@ values
 on conflict (slug) do nothing;
 
 -- ─────────────────────────────────────────────────────────────────────────
--- UPCOMING EVENT
+-- KINGDOM OF DREAMS (2025) — past production.
+-- Exact date and venue are unconfirmed; the date below is a placeholder kept
+-- from the original seed. Confirm with BACDA before publishing.
 -- ─────────────────────────────────────────────────────────────────────────
 insert into events (slug, title, subtitle, description, event_date, venue_name, poster_url, ticket_url, ticket_cta, status, is_featured, collaborators)
 values (
   'kingdom-of-dreams-2025',
-  'Kingdom Of Dreams',
-  'BACDA''s 2025 Production',
-  E'BACDA''s 2025 production — *Kingdom Of Dreams* — a full-length dance theater work. Tickets via Tugoz. Venue and final date to be confirmed by the production team.',
+  'Kingdom of Dreams',
+  'BACDA original production (2025)',
+  E'*Kingdom of Dreams* is BACDA''s most recent full-length production, staged in 2025 — an original dance-theater work.',
   '2025-09-15',
-  'Bay Area, CA (venue TBA)',
+  'Bay Area, CA',
   'events/kingdom-of-dreams-2025/poster.jpg',
-  'https://tugoz.com/bacda2025',
-  'Buy Tickets',
-  'upcoming',
-  true,
+  null,
+  null,
+  'past',
+  false,
   array['Dalia Sen']
 )
 on conflict (slug) do nothing;
@@ -271,7 +273,7 @@ values
   (
     'Dalia Sen',
     'Artistic Director',
-    E'Dalia Sen is the founder and artistic director of Bay Area Creative Dance Academy. Over two decades she has choreographed and staged productions ranging from intimate ensemble work to ceremonies for audiences of tens of thousands — including the NABC 2009, 2012 and 2017 opening/closing ceremonies, the PM Modi Bay Area inaugural show at SAP Center (2015), Kalamahotsav (2014/2015), *Chitra* in collaboration with EnActe Arts (2017), and BACDA''s own musical productions *Raabta* (2018), *Bodhayon* (2020), *Ehsaas*, and *Kingdom of Dreams* (2025). Her practice braids classical, contemporary, and folk Indian dance into narrative theater.',
+    E'Dalia Sen is the founder and artistic director of Bay Area Creative Dance Academy. Over 25 years she has choreographed and staged productions ranging from intimate ensemble work to ceremonies for audiences of tens of thousands — including the NABC 2009, 2012 and 2017 opening/closing ceremonies, the PM Modi Bay Area inaugural show at SAP Center (2015), Kalamahotsav (2014/2015), *Chitra* in collaboration with EnActe Arts (2017), and BACDA''s own musical productions *Raabta* (2018), *Bodhayon* (2020), *Ehsaas*, and *Kingdom of Dreams* (2025). Her practice braids classical, contemporary, and folk Indian dance into narrative theater.',
     'team/dalia-sen.jpg',
     array['NABC 2009','NABC 2012','NABC 2017','Chitra/EnActe 2017','Kalamahotsav 2014/2015','PM Modi Opening 2015','Raabta 2018','Bodhayon 2020','Kingdom of Dreams 2025'],
     true,
@@ -326,23 +328,24 @@ values
 update home_content
 set
   hero_headline    = 'Foster the Love of Dance',
-  hero_subheadline = 'Classical, contemporary, and fusion Indian dance productions from Bay Area Creative Dancers — a non-profit dedicated to passing on dance to generations to come.',
+  hero_subheadline = 'Classical, contemporary, and fusion Indian dance productions from Bay Area Creative Dance Academy (BACDA) — a non-profit dedicated to passing on dance to generations to come.',
   hero_image_url   = null,
-  featured_event_id = (select id from events where slug = 'kingdom-of-dreams-2025' limit 1),
-  mission_statement = E'We are **Bay Area Creative Dancers** — a non-profit organization formed by individuals passionate about traditional, classical and contemporary dance and dedicated to passing on the love for this art form to generations to come.\n\n**B is for Bridge.** We fuse traditional Indian dance with modern forms — bridging geographies, generations, and genders.\n\n**A is for Alive.** We introduce Indian dance customs to new audiences, keeping the culture alive for the next generation.\n\n**C is for Cherish.** We cherish all forms of dance, both classical and modern, and use dance to unite people across communities.\n\n**D is for Dance.** We revere dance as an ancient art form integral to the human experience — to movement, to storytelling, and to joy.',
+  featured_event_id = null,
+  mission_statement = E'We are **Bay Area Creative Dance Academy (BACDA)** — a non-profit organization formed by individuals passionate about traditional, classical and contemporary dance and dedicated to passing on the love for this art form to generations to come.\n\n**B is for Bridge.** We fuse traditional Indian dance with modern forms — bridging geographies, generations, and genders.\n\n**A is for Alive.** We introduce Indian dance customs to new audiences, keeping the culture alive for the next generation.\n\n**C is for Cherish.** We cherish all forms of dance, both classical and modern, and use dance to unite people across communities.\n\n**D is for Dance.** We revere dance as an ancient art form integral to the human experience — to movement, to storytelling, and to joy.',
   donate_url        = null
 where singleton_key = 'home';
 
 -- ─────────────────────────────────────────────────────────────────────────
 -- GALLERY VIDEOS (standalone YouTube highlights, legacy IDs)
+-- Titles checked against YouTube oEmbed on 2026-12-26.
 -- ─────────────────────────────────────────────────────────────────────────
 insert into gallery_videos (youtube_id, title, description, sort_order)
 values
-  ('KWzwSzxBUis', 'BACDA featured',              null,                                                                              0),
-  ('LDdBAEWIfh4', 'Tanushree Shankar Workshop',  null,                                                                             10),
+  ('KWzwSzxBUis', 'BACDA — new production (2023)', null,                                                                              0),
+  ('LDdBAEWIfh4', 'NABC 2017 — closing ceremony highlights', null,                                                                             10),
   ('BMFBOWVmAUc', 'Bodhayon',                    'A BACDA original musical production — filmed during Durga Puja 2020.',          20),
-  ('aX0ykUf-g0k', 'Performance',                 null,                                                                             30),
-  ('R4Bkme6VYk8', 'Tasher Desh',                 null,                                                                             40)
+  ('aX0ykUf-g0k', 'Raabta — finale (2018)',     null,                                                                             30),
+  ('R4Bkme6VYk8', 'Raabta',                      null,                                                                             40)
 on conflict (youtube_id) do update set
   title       = excluded.title,
   description = excluded.description,

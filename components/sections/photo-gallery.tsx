@@ -7,7 +7,9 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Photo gallery with Radix Dialog lightbox. Supports keyboard arrow nav
+ * Photo gallery with Radix Dialog lightbox (Concert-Hall Glass chrome:
+ * `glass-strong` top bar and caption, glass nav buttons; thumbnails use
+ * 4px photo corners and no backdrop-filter). Supports keyboard arrow nav
  * (← prev, → next, Esc close) once the dialog is open. Masonry-ish layout
  * via CSS columns for the `masonry` variant, or a simple grid for `grid`.
  *
@@ -56,9 +58,9 @@ export function PhotoGallery({
 
   if (photos.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3 border-t border-cream/10 py-20">
+      <div className="glass-static flex flex-col items-start gap-3 rounded-glass p-10">
         <span className="label-eyebrow-muted">Intermission</span>
-        <p className="max-w-md font-display text-2xl text-cream/70 md:text-3xl">
+        <p className="max-w-md font-display text-2xl text-cream/85 md:text-3xl">
           {emptyLabel ?? 'No photos to display yet.'}
         </p>
       </div>
@@ -83,8 +85,7 @@ export function PhotoGallery({
               onClick={() => setOpenIndex(i)}
               aria-label={`Open photo: ${p.alt}`}
               className={cn(
-                'group relative block w-full overflow-hidden rounded-sm bg-ink-100',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-4 focus-visible:ring-offset-ink',
+                'group relative block w-full overflow-hidden rounded bg-ink-100',
                 variant === 'grid' && 'aspect-[4/5]'
               )}
             >
@@ -118,10 +119,10 @@ export function PhotoGallery({
         }}
       >
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/90 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0" />
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/95 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0" />
           <DialogPrimitive.Content
             aria-label="Photo viewer"
-            className="fixed inset-0 z-50 flex flex-col data-[state=open]:animate-in data-[state=open]:fade-in-0"
+            className="fixed inset-0 z-50 flex flex-col data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]"
           >
             <DialogPrimitive.Title className="sr-only">
               Photo gallery viewer
@@ -130,13 +131,13 @@ export function PhotoGallery({
               Use left and right arrow keys to navigate, Escape to close.
             </DialogPrimitive.Description>
 
-            <div className="flex h-14 items-center justify-between px-4 text-cream md:px-6">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-cream/70">
+            <div className="glass-strong mx-3 mt-3 flex h-14 items-center justify-between rounded-full pl-5 pr-2 text-cream md:mx-6">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-cream/85">
                 {openIndex !== null ? `${openIndex + 1} / ${photos.length}` : ''}
               </span>
               <DialogPrimitive.Close
                 aria-label="Close photo viewer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream hover:bg-cream/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream hover:bg-cream/10"
               >
                 <X className="size-5" aria-hidden="true" />
               </DialogPrimitive.Close>
@@ -150,7 +151,7 @@ export function PhotoGallery({
                     alt={activePhoto.alt}
                     width={1800}
                     height={1200}
-                    className="max-h-[80vh] w-auto max-w-full rounded-sm object-contain"
+                    className="max-h-[78vh] w-auto max-w-full rounded object-contain"
                     priority
                   />
                 </div>
@@ -162,7 +163,7 @@ export function PhotoGallery({
                     type="button"
                     onClick={prev}
                     aria-label="Previous photo"
-                    className="absolute left-2 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-full border border-cream/40 bg-ink/40 p-3 text-cream backdrop-blur-sm transition-colors hover:bg-ink-100 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream md:left-6"
+                    className="absolute left-2 top-1/2 inline-flex -translate-y-1/2 items-center justify-center glass rounded-full p-3 text-cream transition-colors hover:text-amber-light md:left-6"
                   >
                     <ChevronLeft className="size-5" aria-hidden="true" />
                   </button>
@@ -170,7 +171,7 @@ export function PhotoGallery({
                     type="button"
                     onClick={next}
                     aria-label="Next photo"
-                    className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-full border border-cream/40 bg-ink/40 p-3 text-cream backdrop-blur-sm transition-colors hover:bg-ink-100 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream md:right-6"
+                    className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center justify-center glass rounded-full p-3 text-cream transition-colors hover:text-amber-light md:right-6"
                   >
                     <ChevronRight className="size-5" aria-hidden="true" />
                   </button>
@@ -179,7 +180,7 @@ export function PhotoGallery({
             </div>
 
             {activePhoto?.caption && (
-              <div className="bg-ink/60 px-6 py-4 text-center text-sm text-cream/80">
+              <div className="glass-strong mx-auto mb-4 rounded-full px-6 py-3 text-center text-sm text-cream/90">
                 {activePhoto.caption}
               </div>
             )}

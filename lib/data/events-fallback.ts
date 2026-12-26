@@ -13,6 +13,9 @@
  * original bayareacreativedancers.org events archive. Each reads as a
  * single editorial paragraph suitable for a program-detail page.
  *
+ * Posters are authentic legacy artwork from /public/legacy (directive 10),
+ * matched to events by the text printed on each poster.
+ *
  * When an admin seeds the real DB, the fetcher switches to that and
  * this file becomes dormant — no code change needed.
  */
@@ -67,12 +70,11 @@ export const FALLBACK_EVENTS: EventRow[] = [
   row({
     slug: 'tasher-desh',
     title: 'Tasher Desh',
-    subtitle: "BACDA's first full production (2008)",
+    subtitle: 'BACDA production (2008)',
     description:
-      "BACDA's inaugural staging — a dance-theater adaptation of Rabindranath Tagore's *Tasher Desh* (Land of Cards). Tagore's allegory of a regimented card-kingdom disrupted by two wandering outsiders was reimagined as a movement piece, blending Bharatanatyam and Kathak vocabulary with contemporary choreography. The 2008 Bay Area premiere signaled the company's intent from day one: dance as narrative theater, not as spectacle.",
+      "A BACDA dance-theater adaptation of Rabindranath Tagore's *Tasher Desh* (Land of Cards). Tagore's allegory of a regimented card-kingdom disrupted by two wandering outsiders was reimagined as a movement piece, blending Bharatanatyam and Kathak vocabulary with contemporary choreography. The 2008 Bay Area staging showed the company's interest in dance as narrative theater.",
     event_date: '2008-10-18',
     venue_name: 'Bay Area, CA',
-    youtube_id: 'R4Bkme6VYk8',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),
@@ -103,7 +105,7 @@ export const FALLBACK_EVENTS: EventRow[] = [
     title: 'OMG — Oh My God!',
     subtitle: 'Dance-theater production (2014)',
     description:
-      "A full-length dance-theater production exploring faith, doubt, and the sacred in modern life. BACDA's first fully-staged narrative work after the NABC 2012 closing. The piece moved between classical and contemporary idioms, staged at Dougherty Valley High School to a local audience of over 700.",
+      "A full-length dance-theater production exploring faith, doubt, and the sacred in modern life. The piece moved between classical and contemporary idioms, staged at Dougherty Valley High School to a local audience of over 700.",
     event_date: '2014-05-17',
     venue_name: 'Dougherty Valley High School, San Ramon, CA',
     status: 'past',
@@ -156,22 +158,21 @@ export const FALLBACK_EVENTS: EventRow[] = [
   row({
     slug: 'nabc-2017-opening',
     title: 'NABC 2017 — Opening Ceremony',
-    subtitle: 'NABC, Las Vegas',
+    subtitle: 'North American Bengali Conference 2017',
     description:
       "The opening ceremony for NABC 2017: a three-day production with over 100 dancers, a live music ensemble, and a commissioned score by Debojyoti Mishra. One of BACDA's largest-scale productions to date, and the starting point for the company's long collaboration with Mishra.",
     event_date: '2017-07-01',
-    venue_name: 'Las Vegas, NV',
     status: 'past',
     collaborators: ['Dalia Sen', 'Debojyoti Mishra'],
   }),
   row({
     slug: 'nabc-2017-closing',
     title: 'NABC 2017 — Closing Ceremony',
-    subtitle: 'NABC, Las Vegas',
+    subtitle: 'North American Bengali Conference 2017',
     description:
       'The closing ceremony for NABC 2017. Soloists and ensembles who had performed throughout the three-day conference returned to the stage for a finale that threaded the festival\'s many voices into one production. Footage is still shared annually on the company\'s Facebook page.',
     event_date: '2017-07-03',
-    venue_name: 'Las Vegas, NV',
+    youtube_id: 'LDdBAEWIfh4',
     status: 'past',
     collaborators: ['Dalia Sen', 'Debojyoti Mishra'],
   }),
@@ -198,13 +199,15 @@ export const FALLBACK_EVENTS: EventRow[] = [
     collaborators: ['Sugato Nag'],
   }),
   row({
-    slug: 'raabdta-2018',
+    slug: 'raabta-2018',
     title: 'Raabta',
-    subtitle: 'Maiden BACDA production (2018)',
+    subtitle: 'BACDA original production (2018)',
     description:
-      "*Raabta* — \"connection\" — was BACDA's first self-branded full-length production after nearly a decade of collaborative work. An evening-length exploration of the threads that bind generations, geographies, and dance traditions. The production featured original choreography, live music, and a cast drawn from BACDA's resident dancers.",
+      "*Raabta* — \"connection\" — a BACDA full-length production. An evening-length exploration of the threads that bind generations, geographies, and dance traditions. The production featured original choreography, live music, and a cast drawn from BACDA's resident dancers.",
     event_date: '2018-03-10',
     venue_name: 'San Jose, CA',
+    youtube_id: 'R4Bkme6VYk8',
+    poster_url: '/legacy/poster-current.jpg',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),
@@ -227,6 +230,7 @@ export const FALLBACK_EVENTS: EventRow[] = [
       'A folk dance showcase themed around *Agomoni* — the arrival — songs and dances heralding the Durga Puja season. BACDA assembled an ensemble of Bay Area dancers for a single evening of Bengali folk repertoire.',
     event_date: '2019-08-24',
     venue_name: 'Dougherty Valley High School, San Ramon, CA',
+    poster_url: '/legacy/photo-folk-2.jpg',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),
@@ -239,6 +243,7 @@ export const FALLBACK_EVENTS: EventRow[] = [
     event_date: '2019-08-31',
     end_date: '2019-09-01',
     venue_name: 'Amador Valley High School, Pleasanton, CA',
+    poster_url: '/legacy/photo-theater-2019.jpg',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),
@@ -251,6 +256,7 @@ export const FALLBACK_EVENTS: EventRow[] = [
     event_date: '2019-09-07',
     end_date: '2019-09-08',
     venue_name: 'Tempe Center for the Arts, Tempe, AZ',
+    poster_url: '/legacy/photo-bangamela-2019.jpg',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),
@@ -263,6 +269,7 @@ export const FALLBACK_EVENTS: EventRow[] = [
     event_date: '2020-10-24',
     venue_name: 'Bay Area (filmed production)',
     youtube_id: 'BMFBOWVmAUc',
+    poster_url: '/legacy/photo-bodhayon-poster.png',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),
@@ -302,11 +309,11 @@ export const FALLBACK_EVENTS: EventRow[] = [
   row({
     slug: 'kingdom-of-dreams-2025',
     title: 'Kingdom of Dreams',
-    subtitle: 'Upcoming BACDA production (2025)',
+    subtitle: 'BACDA original production (2025)',
     description:
-      "BACDA's next full-length production — an original dance-theater work exploring the interior worlds of memory and imagination. Programming and venue details will be announced on the company's Facebook and Instagram feeds. Follow @bayareacreativedanceacademy for updates.",
+      "*Kingdom of Dreams* is BACDA's most recent full-length production, staged in 2025 — an original dance-theater work exploring the interior worlds of memory and imagination. Photos and highlights are shared on Instagram at @bayareacreativedanceacademy.",
     event_date: '2025-11-15',
-    venue_name: 'Bay Area, CA (venue TBA)',
+    venue_name: 'Bay Area, CA',
     status: 'past',
     collaborators: ['Dalia Sen'],
   }),

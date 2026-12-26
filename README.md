@@ -1,19 +1,19 @@
 # BACDA Website (org-website)
 
-Next.js 14 rebuild of [bayareacreativedancers.org](https://bayareacreativedancers.org) for Bay Area Creative Dancers — a Bay Area 501(c) non-profit Indian classical & contemporary dance company led by artistic director Dalia Sen. Replaces the legacy Bootstrap 2 / jQuery static site with a performant, accessible, admin-editable platform. Staging deploy: `new.bayareacreativedancers.org`.
+Next.js 14 rebuild of [bayareacreativedancers.org](https://bayareacreativedancers.org) for Bay Area Creative Dance Academy (BACDA) — a Bay Area non-profit Indian classical & contemporary dance company led by artistic director Dalia Sen. Replaces the legacy Bootstrap 2 / jQuery static site with a performant, accessible, admin-editable platform. Staging deploy: `new.bayareacreativedancers.org`.
 
 ## Tech stack
 
 - **Framework:** Next.js 14 (App Router) + React 18 + TypeScript (strict)
-- **Styling:** Tailwind CSS + shadcn/ui + Framer Motion
+- **Styling:** Tailwind CSS + shadcn/ui + Framer Motion — dark "Concert-Hall Glass" system (see `STYLE.md`)
 - **Data / Auth:** Supabase (Postgres + RLS + Storage + Auth)
 - **Email:** Resend (contact form)
 - **Testing:** Vitest + @testing-library (unit), Playwright (E2E), axe-core (a11y)
-- **Deploy:** Netlify via GitHub Actions on push to `main`
+- **Deploy:** Vercel (Git integration; previews per PR, production on `main`)
 
 ## Prerequisites
 
-- Node.js 20+ and npm
+- Node.js 22+ (see `.nvmrc`) and npm
 - [Supabase CLI](https://supabase.com/docs/guides/cli) (`brew install supabase/tap/supabase`)
 - Docker (required by the Supabase local stack)
 - git + a clone of this repo
@@ -49,7 +49,7 @@ lib/          Supabase clients, fetchers, integrations, utilities
 supabase/     SQL migrations + seed.sql + RLS policies
 public/       Static assets (brand/, favicon, og-image)
 scripts/      One-off dev scripts (seed-storage, etc.)
-e2e/          Playwright end-to-end specs
+e2e/          Playwright end-to-end specs (planned; not yet present)
 __tests__/    Vitest unit + component tests
 ```
 
@@ -70,7 +70,12 @@ __tests__/    Vitest unit + component tests
 
 ## Deployment
 
-Deployed to Netlify on push to `main`. See `netlify.toml` and `.github/workflows/ci.yml` for pipeline configuration. Pull requests produce a Netlify Deploy Preview; the `lighthouse` CI job runs against the preview URL using `lighthouse-budget.json`.
+Hosted on **Vercel**. Pushes to `main` deploy production (`new.bayareacreativedancers.org`); every pull request gets a Vercel preview deployment.
+
+- Security headers (HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, a report-only CSP) and the legacy `.html` redirects live in `next.config.js` (`headers()` / `redirects()`).
+- Non-production Vercel deployments (`VERCEL_ENV !== 'production'`) send `X-Robots-Tag: noindex`.
+- CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on Node 22. On PRs, the `lighthouse` job builds the app, starts it with `next start` and runs Lighthouse CI with `lighthouse-budget.json`.
+- `netlify.toml` is archived and unused.
 
 Root-domain cutover (`bayareacreativedancers.org`) is explicitly **out of scope** for this build — staging only.
 

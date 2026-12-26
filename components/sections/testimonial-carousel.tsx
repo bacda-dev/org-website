@@ -89,8 +89,7 @@ export function TestimonialCarousel({
         className="pointer-events-none absolute inset-0 flex items-start justify-end overflow-hidden opacity-[0.04]"
       >
         <span
-          className="select-none font-display font-medium leading-none text-burgundy"
-          style={{ fontSize: 'clamp(20rem, 50vw, 48rem)' }}
+          className="select-none font-display text-[clamp(20rem,50vw,48rem)] font-medium leading-none text-burgundy"
         >
           ❛
         </span>
@@ -104,7 +103,7 @@ export function TestimonialCarousel({
           >
             Voices
           </span>
-          <span className="font-mono text-[0.68rem] uppercase tracking-[0.3em] text-cream/40">
+          <span className="font-mono text-[0.68rem] uppercase tracking-[0.3em] text-cream/75">
             {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
         </div>
@@ -146,7 +145,7 @@ export function TestimonialCarousel({
                       {active.author_name}
                     </div>
                     {active.author_title && (
-                      <div className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.22em] text-cream/55">
+                      <div className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.22em] text-cream/75">
                         {active.author_title}
                       </div>
                     )}

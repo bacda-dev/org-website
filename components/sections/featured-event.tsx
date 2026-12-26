@@ -2,37 +2,29 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { MapPin, ArrowUpRight } from 'lucide-react';
-import { Reveal } from './reveal';
-import { storageUrl } from '@/lib/utils';
+import { firstParagraph } from '@/lib/text';
+import { cn, resolveMediaUrl } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { AmbientField } from '@/components/site/ambient-field';
 import type { EventRow } from '@/types/database';
+import { Reveal } from './reveal';
 
 /**
- * Featured upcoming event — concert-hall noir.
+ * Featured upcoming event — Concert-Hall Glass.
  *
- * Asymmetric split: a large poster left, a playbill-style date/venue stack
- * right, with the title spanning the column and oversized italic. The
- * structure echoes a theatre program: index number, title in serif,
- * date/venue in caps metadata, then the CTAs.
+ * Poster in a glass frame (2px poster corners inside a 20px frame), with
+ * the date, venue and ticket CTA (`glass-amber`) in a glass panel.
  */
 export interface FeaturedEventProps {
   event: EventRow;
 }
 
 export function FeaturedEvent({ event }: FeaturedEventProps) {
-  const poster = event.poster_url
-    ? event.poster_url.startsWith('http')
-      ? event.poster_url
-      : storageUrl('posters', event.poster_url)
-    : null;
+  const poster = resolveMediaUrl('posters', event.poster_url);
 
   let dateLine = '';
-  let monthLine = '';
-  let dayLine = '';
   try {
-    const d = parseISO(event.event_date);
-    dateLine = format(d, 'EEEE · MMMM d, yyyy');
-    monthLine = format(d, 'MMM').toUpperCase();
-    dayLine = format(d, 'dd');
+    dateLine = format(parseISO(event.event_date), 'EEEE · MMMM d, yyyy');
   } catch {
     dateLine = event.event_date;
   }
@@ -40,115 +32,73 @@ export function FeaturedEvent({ event }: FeaturedEventProps) {
   return (
     <section
       aria-labelledby="featured-event-heading"
-      className="relative overflow-hidden bg-ink py-24 md:py-32"
+      className="relative isolate overflow-hidden bg-ink py-24 md:py-32"
     >
-      {/* Section header strip */}
-      <div className="container">
-        <Reveal className="flex items-center justify-between border-b border-cream/10 pb-6">
+      <AmbientField variant="warm" />
+      <div className="container relative">
+        <Reveal className="flex items-center justify-between">
           <span className="label-eyebrow">Now on stage</span>
           <Link
             href="/events"
-            className="group hidden items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.28em] text-cream/50 transition-colors hover:text-cream md:inline-flex"
+            className="group hidden items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.28em] text-cream/75 transition-colors hover:text-cream md:inline-flex"
           >
             All events
-            <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-[-2px]" aria-hidden="true" />
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Reveal>
 
-        <div className="mt-12 grid gap-12 md:grid-cols-12 md:gap-10">
-          {/* Poster */}
-          <Reveal className="md:col-span-6">
-            <div className="group relative aspect-[3/4] w-full overflow-hidden rounded-sm bg-ink-100 shadow-lg">
-              {poster ? (
-                <Image
-                  src={poster}
-                  alt={`${event.title} poster`}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-[1.03]"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-8 text-center">
-                  <span className="font-display text-3xl text-cream/40">
-                    {event.title}
-                  </span>
-                </div>
-              )}
-              {/* Poster frame overlay */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-cream/10"
-              />
-              {/* Date stamp — bottom-left of poster */}
-              {dayLine && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-4 left-4 flex flex-col items-start rounded-sm bg-ink/75 px-3 py-2 backdrop-blur-sm"
-                >
-                  <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-burgundy">
-                    {monthLine}
-                  </span>
-                  <span className="font-display text-3xl font-medium leading-none text-cream">
-                    {dayLine}
-                  </span>
-                </div>
-              )}
+        <div className="mt-10 grid gap-8 md:grid-cols-12 md:gap-10">
+          <Reveal className="md:col-span-5">
+            <div className="glass-static rounded-glass p-3">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm bg-ink-100">
+                {poster ? (
+                  <Image
+                    src={poster}
+                    alt={`${event.title} poster`}
+                    fill
+                    sizes="(min-width: 768px) 40vw, 100vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-8 text-center">
+                    <span className="font-display text-3xl text-cream/75">{event.title}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </Reveal>
 
-          {/* Prose column */}
-          <div className="md:col-span-6 md:pt-2">
-            <Reveal delay={0.05}>
-              <p className="label-eyebrow">{dateLine}</p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <h2
-                id="featured-event-heading"
-                className="mt-4 display-lg text-cream"
-              >
-                {event.title}
-              </h2>
-            </Reveal>
+          <Reveal delay={0.05} className="glass rounded-glass-lg p-7 md:col-span-7 md:p-10">
+            <p className="label-eyebrow">{dateLine}</p>
+            <h2 id="featured-event-heading" className="mt-4 display-lg text-cream">
+              {event.title}
+            </h2>
             {event.subtitle && (
-              <Reveal delay={0.15}>
-                <p className="mt-5 max-w-xl font-display text-2xl text-cream/60 md:text-3xl">
-                  {event.subtitle}
-                </p>
-              </Reveal>
+              <p className="mt-4 font-display text-2xl text-cream/80">{event.subtitle}</p>
             )}
-
             {event.venue_name && (
-              <Reveal delay={0.2}>
-                <div className="mt-8 flex items-center gap-2 text-cream/75">
-                  <MapPin
-                    className="size-4 text-burgundy"
-                    aria-hidden="true"
-                  />
-                  <span>{event.venue_name}</span>
-                </div>
-              </Reveal>
+              <p className="mt-6 flex items-center gap-2 text-cream/85">
+                <MapPin className="size-4 text-amber-light" aria-hidden="true" />
+                {event.venue_name}
+              </p>
             )}
-
             {event.description && (
-              <Reveal delay={0.25}>
-                <p className="mt-8 max-w-xl text-lg leading-[1.65] text-cream/70">
-                  {stripMarkdown(event.description)}
-                </p>
-              </Reveal>
+              <p className="mt-6 max-w-xl text-lg leading-[1.65] text-cream/85">
+                {firstParagraph(event.description)}
+              </p>
             )}
-
-            <Reveal delay={0.3} className="mt-12 flex flex-wrap items-center gap-5">
+            <div className="mt-10 flex flex-wrap items-center gap-3">
               {event.ticket_url && (
                 <a
                   href={event.ticket_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-3 rounded-full bg-burgundy py-3 pl-6 pr-3 text-sm font-medium text-ink transition-colors hover:bg-burgundy-dark"
+                  className={cn(buttonVariants({ variant: 'glass-amber', size: 'lg' }), 'pl-6 pr-2')}
                 >
                   <span>{event.ticket_cta ?? 'Get Tickets'}</span>
                   <span
                     aria-hidden="true"
-                    className="inline-flex size-8 items-center justify-center rounded-full bg-ink/15 transition-transform group-hover:translate-x-0.5"
+                    className="inline-flex size-9 items-center justify-center rounded-full bg-ink/15"
                   >
                     <ArrowUpRight className="size-4" />
                   </span>
@@ -156,28 +106,14 @@ export function FeaturedEvent({ event }: FeaturedEventProps) {
               )}
               <Link
                 href={`/events/${event.slug}`}
-                className="group inline-flex items-baseline gap-2 font-display text-lg text-cream transition-colors hover:text-burgundy"
+                className={cn(buttonVariants({ variant: 'glass-ghost', size: 'lg' }), 'px-6')}
               >
-                <span className="border-b border-cream/30 pb-1 transition-colors group-hover:border-burgundy">
-                  Read the program
-                </span>
+                Read the program
               </Link>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
   );
-}
-
-/** Strip markdown emphasis / headings for the 1-paragraph preview. */
-function stripMarkdown(md: string): string {
-  const firstPara = md.split(/\n\n/)[0] ?? md;
-  return firstPara
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/\*(.+?)\*/g, '$1')
-    .replace(/_(.+?)_/g, '$1')
-    .replace(/`(.+?)`/g, '$1')
-    .replace(/^#+\s+/gm, '')
-    .trim();
 }

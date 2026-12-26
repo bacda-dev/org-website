@@ -12,10 +12,7 @@
 
 import type { MetadataRoute } from 'next';
 import { getAllEvents } from '@/lib/fetchers/events';
-
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://bayareacreativedancers.org'
-).replace(/\/+$/, '');
+import { SITE_URL } from '@/lib/site';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 

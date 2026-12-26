@@ -34,6 +34,17 @@ export function storageUrl(bucket: string, path: string): string {
 }
 
 /**
+ * Resolve a stored media reference: absolute URLs and site-relative paths
+ * (e.g. `/legacy/poster.jpg`) are returned as-is; anything else is treated
+ * as a Supabase Storage object path in `bucket`. Returns null when empty.
+ */
+export function resolveMediaUrl(bucket: string, value: string | null | undefined): string | null {
+  if (!value) return null;
+  if (value.startsWith('http') || value.startsWith('/')) return value;
+  return storageUrl(bucket, value) || null;
+}
+
+/**
  * Safely return a URL or null.
  */
 export function toAbsoluteUrl(path: string): string {

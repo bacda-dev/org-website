@@ -3,18 +3,33 @@
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   BACDA — Kinetic Editorial / Concert-Hall Noir
-   Dark-dominant public design; admin continues on cream (handled in layouts).
+   BACDA — v2 "Concert-Hall Glass" (see STYLE.md).
+   Single dark theme, no toggle. Admin shares tokens but not glass.
 --------------------------------------------------------------------------- */
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
     --radius: 4px;
 
-    /* Fluid editorial type scale — upright Fraunces, contemporary serif voice.
-       Calligraphic italic display dropped per stakeholder feedback;
-       headings now lean on weight + tight tracking instead of slant. */
+    /* Raw channels for rgb(var(--x) / alpha) composition. */
+    --ink-rgb: 11 11 14;
+    --ink-50-rgb: 22 22 26;
+    --cream-rgb: 245 240 230;
+    --amber-rgb: 224 141 47;
+    --amber-light-rgb: 243 178 107;
+    --gold-rgb: 244 184 96;
+
+    /* Glass blur radii — capped on mobile below. Never animated. */
+    --glass-blur-thin: 12px;
+    --glass-blur-regular: 24px;
+    --glass-blur-strong: 28px;
+    --glass-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.35);
+
+    /* Focus ring offsets sit on ink, never white. */
+    --tw-ring-offset-color: #0b0b0e;
+
+    /* Fluid editorial type scale — upright Fraunces. */
     --fs-display-xl: clamp(2.5rem, 2rem + 3vw, 5rem);
     --fs-display-lg: clamp(2.125rem, 1.75rem + 2.25vw, 3.75rem);
     --fs-display-md: clamp(1.75rem, 1.45rem + 1.5vw, 2.75rem);
@@ -22,8 +37,17 @@
     --fs-label: 0.72rem;
   }
 
+  @media (max-width: 767px) {
+    :root {
+      --glass-blur-thin: 10px;
+      --glass-blur-regular: 18px;
+      --glass-blur-strong: 20px;
+    }
+  }
+
   html {
     scroll-behavior: smooth;
+    background-color: #0b0b0e;
   }
 
   body {
@@ -33,10 +57,6 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-
-  /* Public shell: ink ground, cream type. Admin shell overrides this on its
-     own layout (bg-cream text-ink), so we only scope this selector to pages
-     that opt in. Using a utility on <main> is cleaner than a body override. */
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display font-normal;
@@ -48,14 +68,15 @@
     text-wrap: pretty;
   }
 
+  /* Visible amber focus outline with an ink gap — works on every surface. */
   *:focus-visible {
-    @apply outline-none ring-2 ring-burgundy ring-offset-2;
-    ring-offset-color: currentColor;
+    outline: 2px solid #e08d2f;
+    outline-offset: 3px;
   }
 
   ::selection {
-    background-color: #E08D2F;
-    color: #0B0B0E;
+    background-color: #e08d2f;
+    color: #0b0b0e;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -73,22 +94,22 @@
 @layer components {
   /* Skip-to-content link for accessibility */
   .skip-link {
-    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-burgundy focus:px-4 focus:py-2 focus:text-ink;
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-amber focus:px-4 focus:py-2 focus:text-ink;
   }
 
-  /* Editorial label — all caps, mono, tracking-wide, tiny. */
+  /* Editorial labels — contrast floors: amber-light on glass/ink,
+     cream/75 muted, cream/70 index (never /40 or /45). */
   .label-eyebrow {
-    @apply font-mono text-[0.72rem] uppercase tracking-[0.28em] text-burgundy;
+    @apply font-mono text-[0.72rem] uppercase tracking-[0.28em] text-amber-light;
   }
   .label-eyebrow-muted {
-    @apply font-mono text-[0.72rem] uppercase tracking-[0.28em] text-cream/55;
+    @apply font-mono text-[0.72rem] uppercase tracking-[0.28em] text-cream/75;
   }
   .label-index {
-    @apply font-mono text-[0.7rem] uppercase tracking-[0.3em] text-cream/45;
+    @apply font-mono text-[0.7rem] uppercase tracking-[0.3em] text-cream/70;
   }
 
-  /* Display headline utilities — fluid type, upright Fraunces with
-     medium weight + tight tracking for contemporary editorial authority. */
+  /* Display headline utilities — upright Fraunces, weight 500. */
   .display-xl {
     font-family: var(--font-fraunces), serif;
     font-size: var(--fs-display-xl);
@@ -121,8 +142,6 @@
     font-weight: 500;
     font-style: normal;
   }
-  /* display-2xl is used by the JoinCta closing band — give it a hero
-     scale that complements the new upright voice. */
   .display-2xl {
     font-family: var(--font-fraunces), serif;
     font-size: clamp(3rem, 2.5rem + 4vw, 6rem);
@@ -132,6 +151,258 @@
     font-style: normal;
   }
 
+  /* ── Glass materials (STYLE.md §5) ─────────────────────────────────────
+     Tint floors guarantee contrast WITHOUT relying on blur:
+       glass-thin 0.45 (large text / icons only) · glass 0.62 (AA body) ·
+       glass-strong 0.78 (AAA) · glass-static 0.62, no blur (grids). */
+  .glass-thin,
+  .glass,
+  .glass-strong,
+  .glass-static {
+    position: relative;
+    isolation: isolate;
+    background-color: rgb(var(--ink-rgb) / var(--glass-a, 0.62));
+    border: 1px solid rgb(var(--cream-rgb) / var(--glass-border-a, 0.14));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / var(--glass-hi-a, 0.16)),
+      inset 0 -1px 0 rgb(0 0 0 / 0.25),
+      var(--glass-shadow);
+  }
+  .glass-thin {
+    --glass-a: 0.45;
+    --glass-border-a: 0.1;
+    --glass-hi-a: 0.1;
+    --glass-b: var(--glass-blur-thin);
+    --glass-s: 150%;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  }
+  .glass {
+    --glass-a: 0.62;
+    --glass-border-a: 0.14;
+    --glass-b: var(--glass-blur-regular);
+    --glass-s: 170%;
+    background-image: linear-gradient(
+      180deg,
+      rgb(var(--cream-rgb) / 0.03),
+      rgb(var(--cream-rgb) / 0.01) 60%
+    );
+  }
+  .glass-strong {
+    --glass-a: 0.78;
+    --glass-border-a: 0.16;
+    --glass-b: var(--glass-blur-strong);
+    --glass-s: 180%;
+  }
+  /* Static glass: tint + hairline + highlight, zero blur. For grids and
+     carousels where many live backdrop-filters would cost frames. */
+  .glass-static {
+    --glass-a: 0.62;
+    --glass-border-a: 0.12;
+    background-image: linear-gradient(
+      180deg,
+      rgb(var(--cream-rgb) / 0.05),
+      rgb(var(--cream-rgb) / 0.015) 55%,
+      rgb(var(--cream-rgb) / 0.01)
+    );
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-thin,
+    .glass,
+    .glass-strong {
+      -webkit-backdrop-filter: blur(var(--glass-b)) saturate(var(--glass-s));
+      backdrop-filter: blur(var(--glass-b)) saturate(var(--glass-s));
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-thin,
+    .glass,
+    .glass-strong {
+      background-color: rgb(var(--ink-50-rgb) / 0.94);
+    }
+  }
+
+  /* Tinted amber glass — primary CTA. Ink text ≈ 7.6:1. */
+  .glass-amber {
+    position: relative;
+    isolation: isolate;
+    background-color: rgb(var(--amber-rgb) / 0.88);
+    color: #0b0b0e;
+    border: 1px solid rgb(var(--amber-light-rgb) / 0.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 -1px 0 rgb(0 0 0 / 0.18),
+      0 12px 32px -12px rgb(var(--amber-rgb) / 0.55);
+    transition:
+      background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glass-amber:hover {
+    background-color: rgb(var(--amber-rgb) / 1);
+  }
+
+  /* Interactive glass: hover lift + pointer-following specular highlight.
+     --mx/--my are dynamic custom properties set by useSpecular(). */
+  .glass-interactive {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glass-interactive::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 20%) var(--my, 0%),
+      rgb(255 255 255 / 0.1),
+      transparent 45%
+    );
+    opacity: 0.7;
+    transition: opacity 240ms ease;
+    z-index: -1;
+  }
+  .glass-interactive:hover,
+  .glass-interactive:focus-within {
+    --glass-border-a: 0.2;
+  }
+  .glass-interactive:hover::before {
+    opacity: 1;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .glass-interactive:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* User settings — readable glass without blur. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-thin,
+    .glass,
+    .glass-strong,
+    .glass-static {
+      background-color: rgb(var(--ink-50-rgb));
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .glass-thin,
+    .glass,
+    .glass-strong,
+    .glass-static {
+      background-color: rgb(var(--ink-rgb) / 0.92);
+      border-color: rgb(var(--cream-rgb) / 0.45);
+    }
+  }
+  @media (forced-colors: active) {
+    .glass-thin,
+    .glass,
+    .glass-strong,
+    .glass-static,
+    .glass-amber {
+      background: Canvas;
+      color: CanvasText;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-interactive::before,
+    .ambient-field {
+      display: none;
+    }
+  }
+
+  /* ── Ambient light fields (CSS-only, no images, no JS) ───────────────── */
+  .ambient-field {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .ambient-field::before,
+  .ambient-field::after {
+    content: '';
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(60px);
+  }
+  .ambient-hero::before {
+    width: 70%;
+    height: 70%;
+    left: -15%;
+    bottom: -25%;
+    background: radial-gradient(closest-side, rgb(var(--amber-rgb) / 0.14), transparent);
+  }
+  .ambient-hero::after {
+    width: 55%;
+    height: 60%;
+    right: -10%;
+    top: 10%;
+    background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.08), transparent);
+  }
+  .ambient-warm::before {
+    width: 65%;
+    height: 80%;
+    right: -10%;
+    top: -20%;
+    background: radial-gradient(closest-side, rgb(var(--amber-rgb) / 0.14), transparent);
+  }
+  .ambient-warm::after {
+    width: 50%;
+    height: 60%;
+    left: -10%;
+    bottom: -20%;
+    background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.07), transparent);
+  }
+  .ambient-gold::before {
+    width: 60%;
+    height: 90%;
+    left: 20%;
+    top: 5%;
+    background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.13), transparent);
+  }
+  .ambient-gold::after {
+    width: 35%;
+    height: 50%;
+    right: 5%;
+    bottom: -10%;
+    background: radial-gradient(closest-side, rgb(var(--amber-rgb) / 0.08), transparent);
+  }
+  .ambient-stage::before {
+    width: 90%;
+    height: 90%;
+    left: 5%;
+    bottom: -45%;
+    background: radial-gradient(closest-side, rgb(var(--amber-rgb) / 0.16), transparent);
+  }
+  .ambient-stage::after {
+    width: 40%;
+    height: 45%;
+    left: 30%;
+    top: -15%;
+    background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.06), transparent);
+  }
+  .ambient-cool::before {
+    width: 55%;
+    height: 70%;
+    left: -10%;
+    top: 0;
+    background: radial-gradient(closest-side, rgb(var(--amber-rgb) / 0.07), transparent);
+  }
+  .ambient-cool::after {
+    width: 45%;
+    height: 55%;
+    right: -5%;
+    bottom: 0;
+    background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.05), transparent);
+  }
+
   /* Grain overlay — fine noise texture for dark surfaces. */
   .grain::after {
     content: '';
@@ -139,18 +410,18 @@
     position: absolute;
     inset: 0;
     background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
-    opacity: 0.06;
+    opacity: 0.05;
     mix-blend-mode: screen;
     z-index: 1;
   }
 
-  /* Hairline divider (on ink). */
+  /* Hairline dividers (on ink). */
   .hairline {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(245, 240, 230, 0.25) 20%,
-      rgba(245, 240, 230, 0.25) 80%,
+      rgb(var(--cream-rgb) / 0.25) 20%,
+      rgb(var(--cream-rgb) / 0.25) 80%,
       transparent
     );
     height: 1px;
@@ -159,16 +430,16 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(224, 141, 47, 0.55) 20%,
-      rgba(224, 141, 47, 0.55) 80%,
+      rgb(var(--amber-rgb) / 0.55) 20%,
+      rgb(var(--amber-rgb) / 0.55) 80%,
       transparent
     );
     height: 1px;
   }
 
-  /* Tiny amber underline hover — shared link style for editorial CTAs. */
+  /* Amber underline link. */
   .link-amber {
-    @apply relative inline-flex items-center gap-2 text-burgundy transition-colors;
+    @apply relative inline-flex items-center gap-2 text-amber-light transition-colors;
   }
   .link-amber::after {
     content: '';
@@ -187,23 +458,38 @@
     transform: scaleX(1);
   }
 
-  /* Marquee — ticker for past productions. Respects reduced motion. */
-  .marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee 40s linear infinite;
+  /* Amber glow for the logo in dark contexts. */
+  .logo-glow {
+    filter: drop-shadow(0 0 24px rgb(var(--amber-rgb) / 0.25));
+  }
+
+  /* Scroll reveal — content is ALWAYS visible (opacity never changes).
+     RevealObserver marks off-screen elements "pending" (12px lower) and
+     flips them to "shown" once, as they enter the viewport. */
+  [data-reveal='pending'] {
+    transform: translate3d(0, 12px, 0);
+  }
+  [data-reveal='shown'] {
+    transform: none;
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
   }
   @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
-      animation: none;
+    [data-reveal='pending'] {
+      transform: none;
     }
   }
 
-  /* Amber glow for the logo in dark contexts. */
-  .logo-glow {
-    filter: drop-shadow(0 0 24px rgba(224, 141, 47, 0.25));
+  /* Hide scrollbars on horizontal scrollers. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
 
 /* ---------------------------------------------------------------------------
    lite-youtube-embed — dark-theme tuned.
