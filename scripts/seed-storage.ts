@@ -92,7 +92,7 @@ function addIfExists(plan: PlanItem[], item: PlanItem) {
 const LEGACY_EVENT_FOLDER_MAP: Record<string, string> = {
   '1': 'nabc-2017-opening',
   '2': 'nabc-2017-closing',
-  '3': 'raabdta-2018',
+  '3': 'raabta-2018',
   '4': 'spring-india-festival',
   '5': 'folk-dance-agomoni-2019',
   '6': 'west-coast-theater-festival-2019',
@@ -146,7 +146,7 @@ async function buildPlan(): Promise<PlanItem[]> {
   // Event posters → posters/<slug>/poster.*
   const posterMap: Array<[string, string, string]> = [
     ['BACDA2025.png',      'kingdom-of-dreams-2025',         'poster.png'],
-    ['raabdta.jpg',        'raabdta-2018',                    'poster.jpg'],
+    ['raabdta.jpg',        'raabta-2018',                    'poster.jpg'],
     ['tanushree-2023.jpg', 'tanushree-shankar-workshop-2023', 'poster.jpg'],
     ['mallikas-2023.jpg',  'mallika-sarabhai-workshop-2023',  'poster.jpg'],
     ['sanjib-workshop.jpg','sanjib-bhattacharya-workshop',   'poster.jpg'],

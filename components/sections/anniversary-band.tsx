@@ -1,73 +1,52 @@
 import { AnniversaryBadge } from '@/components/brand/anniversary-badge';
+import { AmbientField } from '@/components/site/ambient-field';
+import { GlassChip } from '@/components/ui/glass-chip';
 
 /**
  * Anniversary band — sits directly under the hero on the home page.
  *
- * Three-column editorial layout on solid ink:
- *   - Left (col-3): the Silver Jubilee badge.
- *   - Middle (col-6): eyebrow + headline + lead paragraph.
- *   - Right (col-3): a restrained editorial "stamp" — mono caption,
- *     a Fraunces "XXV" roman numeral as the visual anchor, and a small
- *     amber-hairline date range. Mirrors the marginalia feel of a
- *     printed concert program and keeps the right rail from reading empty.
- *
- * On mobile the columns stack: badge → caption → stamp.
+ * A centred `glass` medallion card over a soft gold ambient field: the
+ * circular-masked Silver Jubilee badge, "25 · Years of dance", and a
+ * short caption. No looping animation.
  */
 export function AnniversaryBand() {
   return (
     <section
-      aria-label="BACDA Silver Jubilee — 25 years"
-      className="relative bg-ink py-12 md:py-16"
+      aria-labelledby="jubilee-heading"
+      className="relative isolate overflow-hidden bg-ink py-16 md:py-24"
     >
-      <div className="container grid items-center gap-10 md:grid-cols-12 md:gap-10 lg:gap-14">
-        {/* Badge */}
-        <div className="md:col-span-3">
-          <div className="w-[140px] md:w-full md:max-w-[200px] lg:max-w-[220px]">
-            <AnniversaryBadge size={220} />
+      <AmbientField variant="gold" />
+      <div className="container relative">
+        <div className="glass mx-auto grid max-w-5xl items-center gap-8 rounded-glass-lg p-6 sm:p-8 md:grid-cols-12 md:gap-10 md:p-12">
+          <div className="flex justify-center md:col-span-4">
+            <AnniversaryBadge size={240} className="w-44 sm:w-52 md:w-full md:max-w-[240px]" />
           </div>
-        </div>
 
-        {/* Caption */}
-        <div className="md:col-span-6">
-          <span className="font-mono text-[0.72rem] uppercase tracking-[0.32em] text-burgundy">
-            Silver Jubilee · 2002 — 2026
-          </span>
-          <p className="mt-5 font-display text-3xl leading-[1.15] text-cream md:text-[2rem] lg:text-[2.25rem]">
-            Twenty-five years of dance, told in movement.
-          </p>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-cream/70 md:text-[1.0625rem]">
-            We&apos;re celebrating BACDA&apos;s silver jubilee — a quarter
-            century of classical, contemporary, and fusion Indian dance from
-            the San Francisco Bay Area.
-          </p>
-        </div>
-
-        {/* Editorial stamp — fills the right rail without crowding it */}
-        <aside className="md:col-span-3 md:border-l md:border-cream/10 md:pl-8 lg:pl-10">
-          <p className="font-mono text-[0.66rem] uppercase tracking-[0.3em] text-cream/45">
-            A quarter century
-          </p>
-          <div className="mt-3 flex items-baseline gap-3">
-            <p
-              aria-hidden="true"
-              className="font-display text-7xl leading-none tracking-tight text-cream md:text-[5.5rem]"
+          <div className="text-center md:col-span-8 md:text-left">
+            <GlassChip tone="amber" solid>
+              Silver Jubilee · 2002 — 2026
+            </GlassChip>
+            <h2
+              id="jubilee-heading"
+              className="mt-6 flex flex-wrap items-baseline justify-center gap-x-4 text-cream md:justify-start"
             >
-              25
+              <span className="font-display text-7xl leading-none tracking-tight md:text-8xl">
+                25
+              </span>
+              <span className="font-mono text-sm uppercase tracking-[0.3em] text-cream/85">
+                Years of dance
+              </span>
+            </h2>
+            <p className="mt-5 font-display text-2xl leading-snug text-cream md:text-3xl">
+              Twenty-five years of dance, told in movement.
             </p>
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-cream/65">
-              Years
-              <br />
-              of dance
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-cream/80 md:mx-0">
+              We&apos;re celebrating BACDA&apos;s silver jubilee — a quarter
+              century of classical, contemporary, and fusion Indian dance from
+              the San Francisco Bay Area.
             </p>
           </div>
-          <div
-            aria-hidden="true"
-            className="mt-5 h-px w-10 bg-burgundy/55"
-          />
-          <p className="mt-4 font-mono text-[0.66rem] uppercase tracking-[0.3em] text-burgundy">
-            2002 — 2026
-          </p>
-        </aside>
+        </div>
       </div>
     </section>
   );

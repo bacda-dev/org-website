@@ -1,114 +1,70 @@
-'use client';
-
 import * as React from 'react';
-import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 /**
- * Reveal — additive scroll-into-view motion for editorial sections.
+ * Reveal — server-rendered scroll reveal (no framer-motion).
  *
- * Content is ALWAYS visible at SSR (opacity:1); motion only adjusts y-offset
- * on client-side when the element enters the viewport. This keeps the page
- * readable without JS, for crawlers, and in fullPage screenshots.
+ * Content is ALWAYS visible (opacity is never touched). Elements carry a
+ * `data-reveal` attribute; the single client `RevealObserver` mounted in
+ * the public layout marks off-screen ones "pending" (12px lower) and
+ * flips them to "shown" once as they enter the viewport. Without JS, for
+ * crawlers, and under reduced motion, nothing moves.
+ *
+ * `delay` (seconds) maps to the dynamic custom property `--reveal-delay`.
  */
-export interface RevealProps extends HTMLMotionProps<'div'> {
-  delay?: number;
-  y?: number;
-  duration?: number;
-  amount?: number;
+type RevealStyle = React.CSSProperties & { '--reveal-delay'?: string };
+
+function delayStyle(delay: number | undefined): RevealStyle | undefined {
+  if (!delay) return undefined;
+  return { '--reveal-delay': `${Math.round(delay * 1000)}ms` };
 }
 
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  y = 14,
-  duration = 0.7,
-  amount = 0.1,
-  ...rest
-}: RevealProps) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    return <div className={cn(className)}>{children as React.ReactNode}</div>;
-  }
+export interface RevealProps extends React.HTMLAttributes<HTMLDivElement> {
+  delay?: number;
+}
+
+export function Reveal({ children, className, delay, ...rest }: RevealProps) {
   return (
-    <motion.div
-      initial={{ opacity: 1, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount }}
-      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      data-reveal=""
       className={cn(className)}
+      style={delayStyle(delay)}
       {...rest}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
+/** Group wrapper — children reveal individually via RevealItem. */
 export function StaggerGroup({
   children,
   className,
-  step = 0.06,
   as: Tag = 'div',
 }: {
   children: React.ReactNode;
   className?: string;
+  /** Kept for API compatibility; stagger is handled per item. */
   step?: number;
   as?: 'div' | 'ul' | 'ol' | 'section';
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    return <Tag className={cn(className)}>{children}</Tag>;
-  }
-  const MotionTag = motion[Tag] as typeof motion.div;
-  return (
-    <MotionTag
-      className={cn(className)}
-      initial="show"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.05 }}
-      variants={{
-        rest: {},
-        show: {
-          transition: { staggerChildren: step },
-        },
-      }}
-    >
-      {children}
-    </MotionTag>
-  );
+  return <Tag className={cn(className)}>{children}</Tag>;
 }
 
 export function RevealItem({
   children,
   className,
-  y = 14,
   as: Tag = 'div',
+  delay,
 }: {
   children: React.ReactNode;
   className?: string;
-  y?: number;
   as?: 'li' | 'div' | 'article';
+  delay?: number;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    return <Tag className={cn(className)}>{children}</Tag>;
-  }
-  const MotionTag = motion[Tag] as typeof motion.div;
   return (
-    <MotionTag
-      className={cn(className)}
-      variants={{
-        rest: { opacity: 1, y },
-        show: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
-        },
-      }}
-      initial="rest"
-    >
+    <Tag data-reveal="" className={cn(className)} style={delayStyle(delay)}>
       {children}
-    </MotionTag>
+    </Tag>
   );
 }

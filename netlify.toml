@@ -1,3 +1,9 @@
+# ==========================================================================
+#  ARCHIVED / LEGACY — NOT USED.
+#  The site is hosted on Vercel. Security headers and redirects now live in
+#  next.config.js (headers() / redirects()). This file is kept only as a
+#  historical reference; Vercel ignores it. Do not edit or rely on it.
+# ==========================================================================
 # Netlify configuration for BACDA website (staging target: new.bayareacreativedancers.org).
 # Root-domain cutover is out of scope for this build.
 

@@ -5,6 +5,9 @@
  *
  * Flow:
  *   1. Zod-validate input — bounded name/email/subject/message.
+ *   1b. Spam guard — a filled honeypot field or a submission faster than
+ *       CONTACT_MIN_SUBMIT_MS is accepted with `{ ok: true }` but dropped
+ *       (no DB row, no email), so bots get no signal.
  *   2. Rate-limit by IP (3 per hour, sliding window, in-memory).
  *   3. Insert into `contact_submissions` (public — RLS allows).
  *   4. Best-effort Resend send. Gracefully skip when `RESEND_API_KEY` unset.
@@ -18,6 +21,7 @@
 
 import { rateLimit } from '@/lib/rate-limit';
 import {
+  CONTACT_MIN_SUBMIT_MS,
   ContactFormSchema,
   type ContactForm,
 } from '@/lib/validators/contact';
@@ -57,6 +61,11 @@ export async function submitContactForm(
     if (!parsed.success) {
       const err = validationError(parsed.error);
       return { ok: false, error: err.error, fieldErrors: err.fieldErrors, code: 'VALIDATION' };
+    }
+
+    if (isLikelySpam(parsed.data)) {
+      console.info('[contact] spam guard tripped — submission dropped');
+      return { ok: true, data: { id: null } };
     }
 
     // Rate-limit key = IP, with a safe fallback so misconfigured proxies
@@ -108,6 +117,28 @@ export async function submitContactForm(
   }
 }
 
+function isLikelySpam(form: ContactForm): boolean {
+  if (form.website && form.website.trim().length > 0) return true;
+  if (typeof form.startedAt === 'number' && form.startedAt > 0) {
+    const elapsed = Date.now() - form.startedAt;
+    if (elapsed >= 0 && elapsed < CONTACT_MIN_SUBMIT_MS) return true;
+  }
+  return false;
+}
+
+/**
+ * Recipient for contact emails. `RESEND_CONTACT_TO_EMAIL` is canonical;
+ * `RESEND_TO_EMAIL` (the older name used in .env.example) is accepted as a
+ * fallback so either configuration works.
+ */
+function contactRecipient(): string {
+  return (
+    process.env.RESEND_CONTACT_TO_EMAIL?.trim() ||
+    process.env.RESEND_TO_EMAIL?.trim() ||
+    'contactus@bayareacreativedancers.org'
+  );
+}
+
 async function sendResendEmail(form: ContactForm): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
@@ -122,8 +153,7 @@ async function sendResendEmail(form: ContactForm): Promise<void> {
   }
 
   const from = process.env.RESEND_FROM_EMAIL ?? 'noreply@bayareacreativedancers.org';
-  const to =
-    process.env.RESEND_CONTACT_TO_EMAIL ?? 'contactus@bayareacreativedancers.org';
+  const to = contactRecipient();
 
   // Dynamic import so `resend` is only loaded when we actually need it —
   // keeps cold-start smaller when the key is absent (e.g. local dev).

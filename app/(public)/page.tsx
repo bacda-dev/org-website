@@ -18,7 +18,7 @@ import { getHomeContent } from '@/lib/fetchers/home';
 import { getFeaturedEvent } from '@/lib/fetchers/events';
 import { getGalleryVideos } from '@/lib/fetchers/gallery';
 import { getActiveSponsors } from '@/lib/fetchers/sponsors';
-import { storageUrl } from '@/lib/utils';
+import { resolveMediaUrl } from '@/lib/utils';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
@@ -52,7 +52,7 @@ export default async function HomePage() {
 
   // Hero image: use admin value if set, otherwise the stunning classical
   // dancer-in-archway photograph shipped in /public/legacy/.
-  const heroImage = home?.hero_image_url ?? '/legacy/hero-classical.jpg';
+  const heroImage = home?.hero_image_url ?? '/legacy/hero-raabta-wide.jpg';
 
   const heroHeadline = home?.hero_headline ?? 'Foster the Love of Dance';
   const heroSub =
@@ -124,13 +124,7 @@ export default async function HomePage() {
           venueName={featured.venue_name ?? undefined}
           venueAddress={featured.venue_address ?? undefined}
           description={featured.description ?? undefined}
-          imageUrl={
-            featured.poster_url
-              ? featured.poster_url.startsWith('http')
-                ? featured.poster_url
-                : storageUrl('posters', featured.poster_url)
-              : undefined
-          }
+          imageUrl={resolveMediaUrl('posters', featured.poster_url) ?? undefined}
           ticketUrl={featured.ticket_url ?? undefined}
           isPast={featured.status === 'past'}
         />

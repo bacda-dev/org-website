@@ -1,20 +1,13 @@
-'use client';
-
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 /**
- * 25th Anniversary (Silver Jubilee) badge — celebratory mark for 2002–2026.
+ * 25th Anniversary (Silver Jubilee) badge — 2002–2026.
  *
- * Sits on the AnniversaryBand which is solid ink. The badge's own black
- * background blends seamlessly with the band, so we don't need any blend
- * mode. Two motion layers:
- *   1) A pulsing amber halo behind the mark (4s loop) — slow, ceremonial,
- *      reads like a coin catching warm light.
- *   2) Mount entrance: scale-up + fade-in.
- *
- * Honors `prefers-reduced-motion` — animations stop, the static badge stays.
+ * Server component, no animation (the old infinite pulse failed WCAG
+ * 2.2.2). The artwork sits on a black square; a circular mask
+ * (`rounded-full overflow-hidden`) drops the square corners so the badge
+ * reads as a medallion on glass. Not `priority` — it is below the fold.
  */
 export interface AnniversaryBadgeProps {
   className?: string;
@@ -22,59 +15,22 @@ export interface AnniversaryBadgeProps {
   size?: number;
 }
 
-export function AnniversaryBadge({
-  className,
-  size = 160,
-}: AnniversaryBadgeProps) {
-  const reduce = useReducedMotion();
-
+export function AnniversaryBadge({ className, size = 160 }: AnniversaryBadgeProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.85 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        duration: reduce ? 0 : 1.1,
-        delay: reduce ? 0 : 0.9,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <div
       className={cn(
-        'pointer-events-none relative aspect-square select-none',
+        'relative aspect-square select-none overflow-hidden rounded-full',
+        'shadow-[0_0_0_1px_rgb(243_178_107/0.25),0_0_60px_-10px_rgb(224_141_47/0.45)]',
         className
       )}
     >
-      {/* Pulsing amber halo behind the badge. Sits inset slightly so the
-          glow hugs the gold ring without bleeding to a hard edge. */}
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-[8%] rounded-full"
-        style={{ boxShadow: '0 0 60px 10px rgba(224, 141, 47, 0.35)' }}
-        animate={
-          reduce
-            ? undefined
-            : {
-                opacity: [0.35, 0.65, 0.35],
-                scale: [1, 1.04, 1],
-              }
-        }
-        transition={
-          reduce
-            ? undefined
-            : {
-                duration: 4,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }
-        }
-      />
-
       <Image
         src="/brand/bacda-25-anniversary.png"
         alt="BACDA Silver Jubilee — 25 years of dance, 2002–2026"
         fill
         sizes={`${size}px`}
-        className="relative object-contain"
-        priority
+        className="scale-[1.04] object-contain"
       />
-    </motion.div>
+    </div>
   );
 }

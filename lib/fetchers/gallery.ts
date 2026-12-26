@@ -64,3 +64,22 @@ export const getEventVideos = (eventId: string): Promise<EventVideoRow[]> =>
     ['event:videos', eventId],
     { revalidate: REVALIDATE_SECONDS, tags: ['event-media'] },
   )();
+
+/** Every event photo in one query (gallery page) — replaces N per-event calls. */
+async function fetchAllEventPhotos(): Promise<EventPhotoRow[]> {
+  const supabase = createPublicReadClient();
+  const { data, error } = await supabase
+    .from('event_photos')
+    .select('*')
+    .order('event_id', { ascending: true })
+    .order('sort_order', { ascending: true })
+    .limit(500);
+  if (error) return [];
+  return (data ?? []) as EventPhotoRow[];
+}
+
+export const getAllEventPhotos = unstable_cache(
+  fetchAllEventPhotos,
+  ['event:photos:all'],
+  { revalidate: REVALIDATE_SECONDS, tags: ['event-media'] },
+);

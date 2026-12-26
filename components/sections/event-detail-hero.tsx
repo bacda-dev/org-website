@@ -1,14 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Calendar, MapPin } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { AmbientField } from '@/components/site/ambient-field';
 
 /**
- * Event detail hero — concert-hall noir.
+ * Event detail hero — Concert-Hall Glass.
  *
- * Full-bleed poster backdrop on ink with a layered scrim. The title stacks
- * large Fraunces with a subtle program number, back link, and meta
- * row. When an upcoming show has a ticket URL, a chip-style CTA lands at
- * the bottom of the hero.
+ * Blurred poster backdrop (a CSS filter on the image itself, not a
+ * backdrop-filter), the title on ink, and date / venue / tickets in a
+ * `glass-strong` card. A glass pill links back to all events.
  */
 export interface EventDetailHeroProps {
   title: string;
@@ -32,8 +34,8 @@ export function EventDetailHero({
   ticketCta,
 }: EventDetailHeroProps) {
   return (
-    <section className="relative isolate overflow-hidden bg-ink pt-24 md:pt-28 grain">
-      <div className="relative min-h-[70vh] w-full">
+    <section className="grain relative isolate overflow-hidden bg-ink pt-28 md:pt-32">
+      <div aria-hidden="true" className="absolute inset-0">
         {posterUrl && (
           <Image
             src={posterUrl}
@@ -41,86 +43,69 @@ export function EventDetailHero({
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center opacity-55"
+            quality={50}
+            className="scale-110 object-cover opacity-50 blur-2xl"
           />
         )}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/60 to-ink"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent"
-        />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/60 to-ink" />
+      </div>
+      <AmbientField variant="hero" />
 
-        <div className="container relative flex min-h-[70vh] flex-col justify-end py-16 md:py-24">
-          <Link
-            href="/events"
-            className="group mb-10 inline-flex w-fit items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.28em] text-cream/60 transition-colors hover:text-cream"
-          >
-            <ArrowLeft
-              className="size-3.5 transition-transform group-hover:-translate-x-0.5"
-              aria-hidden="true"
-            />
-            All events
-          </Link>
+      <div className="container relative flex min-h-[60vh] flex-col justify-end pb-16 pt-10 md:pb-24">
+        <Link
+          href="/events"
+          className={cn(buttonVariants({ variant: 'glass', size: 'sm' }), 'mb-10 w-fit gap-2 px-4')}
+        >
+          <ArrowLeft aria-hidden="true" />
+          All events
+        </Link>
 
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-cream/45">
-              {isPast ? 'Past production' : 'In program'}
-            </span>
-            <span className="inline-block h-[1px] w-10 bg-burgundy" />
-            <span className="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-burgundy">
-              {dateLabel}
-            </span>
-          </div>
+        <p className="flex items-center gap-4 font-mono text-[0.7rem] uppercase tracking-[0.3em] text-cream/80">
+          {isPast ? 'Past production' : 'Upcoming'}
+          <span aria-hidden="true" className="inline-block h-px w-10 bg-amber" />
+          <span className="text-amber-light">{dateLabel}</span>
+        </p>
 
-          <h1 className="mt-5 max-w-[16ch] display-xl text-cream">
-            {title}
-          </h1>
+        <h1 className="mt-5 max-w-[18ch] display-xl text-cream">{title}</h1>
 
-          {subtitle && (
-            <p className="mt-6 max-w-2xl font-display text-2xl text-cream/70 md:text-3xl">
-              {subtitle}
-            </p>
-          )}
+        {subtitle && (
+          <p className="mt-5 max-w-2xl font-display text-2xl text-cream/85 md:text-3xl">{subtitle}</p>
+        )}
 
-          <div className="mt-10 flex flex-wrap items-center gap-6 text-cream/80">
-            <span className="inline-flex items-center gap-2 text-sm">
-              <Calendar
-                className="size-4 text-burgundy"
-                aria-hidden="true"
-              />
-              {dateLabel}
-            </span>
-            {venueName && (
-              <span className="inline-flex items-center gap-2 text-sm">
-                <MapPin
-                  className="size-4 text-burgundy"
-                  aria-hidden="true"
-                />
-                {venueName}
-              </span>
-            )}
-          </div>
-
-          {!isPast && ticketUrl && (
-            <div className="mt-12">
-              <a
-                href={ticketUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-3 rounded-full bg-burgundy py-3 pl-6 pr-3 text-sm font-medium text-ink transition-colors hover:bg-burgundy-dark"
-              >
-                <span>{ticketCta ?? 'Get Tickets'}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-8 items-center justify-center rounded-full bg-ink/15 transition-transform group-hover:translate-x-0.5"
-                >
-                  <ArrowUpRight className="size-4" />
-                </span>
-              </a>
+        <div className="glass-strong mt-10 flex w-full max-w-2xl flex-col gap-5 rounded-glass-lg p-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between md:p-7">
+          <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-cream/90">
+            <div className="flex items-center gap-2">
+              <dt>
+                <Calendar className="size-4 text-amber-light" aria-hidden="true" />
+                <span className="sr-only">Date</span>
+              </dt>
+              <dd>{dateLabel}</dd>
             </div>
+            {venueName && (
+              <div className="flex items-center gap-2">
+                <dt>
+                  <MapPin className="size-4 text-amber-light" aria-hidden="true" />
+                  <span className="sr-only">Venue</span>
+                </dt>
+                <dd>{venueName}</dd>
+              </div>
+            )}
+          </dl>
+          {!isPast && ticketUrl && (
+            <a
+              href={ticketUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: 'glass-amber', size: 'md' }), 'pl-5 pr-2')}
+            >
+              <span>{ticketCta ?? 'Get Tickets'}</span>
+              <span
+                aria-hidden="true"
+                className="inline-flex size-8 items-center justify-center rounded-full bg-ink/15"
+              >
+                <ArrowUpRight className="size-4" />
+              </span>
+            </a>
           )}
         </div>
       </div>

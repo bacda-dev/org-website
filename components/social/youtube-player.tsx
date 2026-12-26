@@ -16,7 +16,7 @@
  * gets the styling without the author having to remember a global import.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import 'lite-youtube-embed/src/lite-yt-embed.css';
 import { cn } from '@/lib/utils';
 
@@ -43,20 +43,30 @@ export function YouTubePlayer({
   poster,
   params,
 }: YouTubePlayerProps) {
+  const ref = useRef<HTMLElement>(null);
+
   useEffect(() => {
+    // Pre-set the reliable hqdefault poster BEFORE the element upgrades: the
+    // library then skips its speculative sddefault.webp request, which 404s
+    // (and logs a console error) for many videos.
+    const el = ref.current;
+    if (el && !el.style.backgroundImage) {
+      el.style.backgroundImage = `url("${poster ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`}")`;
+    }
     // Register the `<lite-youtube>` custom element exactly once. Dynamic import
     // keeps it out of the server bundle and defers it until the component
     // actually mounts.
     void import('lite-youtube-embed');
-  }, []);
+  }, [id, poster]);
 
   return (
     <lite-youtube
+      ref={ref}
       videoid={id}
       playlabel={`Play: ${title}`}
       {...(poster ? { poster } : {})}
       {...(params ? { params } : {})}
-      className={cn('block w-full overflow-hidden rounded-md', className)}
+      className={cn('block w-full !max-w-none overflow-hidden rounded-md', className)}
     />
   );
 }

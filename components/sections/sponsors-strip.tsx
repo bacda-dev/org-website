@@ -4,11 +4,8 @@ import { storageUrl } from '@/lib/utils';
 import type { SponsorRow } from '@/types/database';
 
 /**
- * Sponsor strip — concert-hall noir.
- *
- * Flat horizontal list (not a cheesy centered grid of logos). The heading
- * sits left, logos flow right. Grayscale + amber-on-hover keeps the noise
- * down while letting partners reads as meaningful.
+ * Sponsor strip — Concert-Hall Glass. A `glass-static` logo rail, shown
+ * only when there are sponsor rows (ships empty, directive 8).
  */
 export interface SponsorsStripProps {
   sponsors: SponsorRow[];
@@ -22,7 +19,7 @@ export function SponsorsStrip({ sponsors }: SponsorsStripProps) {
       className="bg-ink py-20 md:py-24"
     >
       <div className="container">
-        <Reveal className="flex flex-col gap-10 border-t border-cream/10 pt-14 md:flex-row md:items-center md:justify-between md:gap-16">
+        <Reveal className="glass-static flex flex-col gap-10 rounded-glass-lg p-8 md:flex-row md:items-center md:justify-between md:gap-16 md:p-12">
           <div className="md:max-w-xs">
             <p className="label-eyebrow-muted">With gratitude</p>
             <h2
@@ -46,10 +43,10 @@ export function SponsorsStrip({ sponsors }: SponsorsStripProps) {
                   alt={s.name}
                   width={180}
                   height={72}
-                  className="mx-auto h-12 w-auto object-contain opacity-55 brightness-0 invert transition-all duration-500 group-hover:opacity-100 group-hover:brightness-100 group-hover:invert-0 group-hover:[filter:sepia(0.6)_saturate(3)_hue-rotate(-15deg)]"
+                  className="mx-auto h-12 w-auto object-contain opacity-75 brightness-0 invert transition-all duration-500 group-hover:opacity-100 group-hover:brightness-100 group-hover:invert-0"
                 />
               ) : (
-                <span className="block text-center font-display text-lg text-cream/60 transition-colors group-hover:text-cream">
+                <span className="block text-center font-display text-lg text-cream/80 transition-colors group-hover:text-cream">
                   {s.name}
                 </span>
               );
@@ -60,13 +57,12 @@ export function SponsorsStrip({ sponsors }: SponsorsStripProps) {
                       href={s.website_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={s.name}
-                      className="group inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-4 focus-visible:ring-offset-ink"
+                      className="group inline-block rounded-glass-sm"
                     >
                       {inner}
                     </a>
                   ) : (
-                    <span className="group inline-block" aria-label={s.name}>
+                    <span className="group inline-block">
                       {inner}
                     </span>
                   )}

@@ -2,6 +2,9 @@
   "name": "bacda-site",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -31,7 +34,7 @@
     "framer-motion": "^11.15.0",
     "lite-youtube-embed": "^0.3.3",
     "lucide-react": "^0.469.0",
-    "next": "14.2.22",
+    "next": "14.2.35",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.54.2",
@@ -54,7 +57,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.22",
+    "eslint-config-next": "14.2.35",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "happy-dom": "^15.11.7",
     "postcss": "^8.4.49",

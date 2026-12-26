@@ -1,20 +1,17 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { AmbientField } from '@/components/site/ambient-field';
 
 /**
- * Home hero — concert-hall noir.
+ * Home hero — Concert-Hall Glass. Server component (no client JS).
  *
- * Full-bleed performance photography, deep ink gradient scrim, grain overlay.
- * Headline renders word-by-word with a stagger via framer-motion (the
- * motion-framer pattern). Subhead + CTA reveal after.
- *
- * The right-rail index number "N° 2008→" anchors the layout to the playbill
- * aesthetic — a concert program, not a startup landing page.
+ * Full-bleed performance photograph (the only `priority` image on the
+ * page) with ink scrims. The headline sits on the photo; subtitle and
+ * CTAs sit in a `glass-strong` card (0.78 tint ⇒ AAA over any pixel).
+ * A thin glass ticker runs along the bottom on desktop.
  */
 export interface HeroProps {
   imageUrl: string | null;
@@ -33,34 +30,11 @@ export function Hero({
   ctaHref,
   ctaExternal = false,
 }: HeroProps) {
-  const reduce = useReducedMotion();
-  const words = headline.split(/\s+/);
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: reduce ? 0 : 0.06,
-        delayChildren: reduce ? 0 : 0.12,
-      },
-    },
-  };
-  const wordVariants = {
-    hidden: { opacity: 1, y: reduce ? 0 : 24 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: reduce ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
-
   return (
     <section
-      aria-label="Introduction"
-      className="relative isolate flex min-h-[92vh] w-full items-end overflow-hidden bg-ink grain"
+      aria-labelledby="hero-heading"
+      className="grain relative isolate flex min-h-[92svh] w-full items-end overflow-hidden bg-ink"
     >
-      {/* Background image — fills the section; scrims below handle the
-          nav-overlap darkness so we don't crop the top of the image. */}
       <div className="absolute inset-0">
         {imageUrl ? (
           <Image
@@ -68,108 +42,71 @@ export function Hero({
             alt=""
             fill
             priority
+            quality={70}
             sizes="100vw"
-            className="object-cover object-top scale-[0.86]"
+            className="object-cover object-[50%_30%]"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink-100 to-[#3a1f0b]" />
+          <div className="absolute inset-0 bg-ink-100" />
         )}
-        {/* Top-band scrim — solid dark under the nav, fading quickly into the
-            image. Keeps nav links readable without clipping the dancer. */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-ink via-ink/85 to-transparent md:h-44"
-        />
-        {/* Body scrims for headline contrast. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/20 to-ink"
+          className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/90 via-ink/50 to-transparent md:h-52"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/25 to-transparent"
+          className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/25 to-ink"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/20 to-transparent"
         />
       </div>
+      <AmbientField variant="hero" />
 
-      {/* Content */}
-      <div className="container relative z-10 pb-20 pt-36 md:pb-28 md:pt-44">
-        <motion.div
-          className="grid gap-10 md:grid-cols-12"
-          initial="hidden"
-          animate="visible"
-          variants={containerVariants}
+      <div className="container relative z-10 pb-20 pt-40 md:pb-28 md:pt-52">
+        <p className="flex items-center gap-3 font-mono text-[0.72rem] uppercase tracking-[0.3em] text-amber-light">
+          <span aria-hidden="true" className="inline-block h-px w-10 bg-amber" />
+          Bay Area Creative Dance Academy
+        </p>
+
+        <h1
+          id="hero-heading"
+          className="mt-6 max-w-[15ch] text-cream drop-shadow-[0_2px_24px_rgb(0_0_0/0.45)] display-xl"
         >
-          {/* Left — eyebrow + headline */}
-          <div className="md:col-span-9">
-            <motion.div
-              variants={wordVariants}
-              className="flex items-center gap-3 font-mono text-[0.72rem] uppercase tracking-[0.3em] text-burgundy"
-            >
-              <span className="inline-block h-[1px] w-10 bg-burgundy" />
-              Bay Area Creative Dance Academy
-            </motion.div>
+          {headline}
+        </h1>
 
-            <h1
-              className={cn(
-                'mt-6 font-display font-normal text-cream',
-                'display-xl'
-              )}
-            >
-              <span className="block">
-                {words.map((w, i) => (
-                  <motion.span
-                    key={`${w}-${i}`}
-                    variants={wordVariants}
-                    className="mr-[0.28em] inline-block"
-                  >
-                    {w}
-                  </motion.span>
-                ))}
-              </span>
-            </h1>
-
+        {(subheadline || (ctaHref && ctaLabel)) && (
+          <div className="glass-strong mt-10 max-w-xl rounded-glass-lg p-6 md:p-8">
             {subheadline && (
-              <motion.p
-                variants={wordVariants}
-                className="mt-8 max-w-xl text-lg leading-[1.6] text-cream/75 md:text-xl"
-              >
+              <p className="text-base leading-[1.65] text-cream/90 md:text-lg">
                 {subheadline}
-              </motion.p>
+              </p>
             )}
-
-            {ctaHref && ctaLabel && (
-              <motion.div variants={wordVariants} className="mt-10">
-                <HeroCta
-                  href={ctaHref}
-                  label={ctaLabel}
-                  external={ctaExternal}
-                />
-              </motion.div>
-            )}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {ctaHref && ctaLabel && (
+                <HeroCta href={ctaHref} label={ctaLabel} external={ctaExternal} />
+              )}
+              <Link
+                href="/about"
+                className={cn(buttonVariants({ variant: 'glass-ghost', size: 'lg' }), 'px-6')}
+              >
+                Our story
+              </Link>
+            </div>
           </div>
-
-          {/* Right — small editorial tagline (desktop) */}
-          <motion.div
-            variants={wordVariants}
-            className="hidden md:col-span-3 md:flex md:flex-col md:items-start md:justify-end md:gap-2 md:pb-2"
-          >
-            <div className="h-[1px] w-16 bg-cream/25" />
-            <p className="font-display text-sm leading-snug text-cream/65">
-              Classical, contemporary,<br />and fusion Indian dance.
-            </p>
-          </motion.div>
-        </motion.div>
+        )}
       </div>
 
-      {/* Bottom hairline + scroll hint */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 z-10 flex h-10 items-center justify-between border-t border-cream/10 bg-ink/60 backdrop-blur-sm"
+        className="glass-thin absolute inset-x-0 bottom-0 z-10 hidden h-11 items-center rounded-none border-x-0 border-b-0 md:flex"
       >
-        <div className="container flex items-center justify-between text-[0.65rem] font-mono uppercase tracking-[0.3em] text-cream/50">
+        <div className="container flex items-center justify-between font-mono text-[0.66rem] uppercase tracking-[0.3em] text-cream/80">
           <span>Est. 2002</span>
-          <span className="hidden md:inline">Scroll to discover</span>
-          <span className="text-burgundy">Foster the Love of Dance</span>
+          <span>Classical · Contemporary · Fusion</span>
+          <span className="text-amber-light">Foster the Love of Dance</span>
         </div>
       </div>
     </section>
@@ -185,30 +122,27 @@ function HeroCta({
   label: string;
   external: boolean;
 }) {
+  const cls = cn(buttonVariants({ variant: 'glass-amber', size: 'lg' }), 'pl-6 pr-2');
   const inner = (
     <>
-      <span className="relative z-10 flex items-center gap-3">
-        <span>{label}</span>
-        <span
-          aria-hidden="true"
-          className="inline-flex size-9 items-center justify-center rounded-full bg-burgundy text-ink transition-transform duration-500 ease-out-expo group-hover:translate-x-1"
-        >
-          <ArrowUpRight className="size-4" />
-        </span>
+      <span>{label}</span>
+      <span
+        aria-hidden="true"
+        className="inline-flex size-9 items-center justify-center rounded-full bg-ink/15"
+      >
+        <ArrowUpRight className="size-4" />
       </span>
     </>
   );
-  const base =
-    'group inline-flex items-center gap-2 rounded-full border border-cream/30 bg-cream/5 py-2 pl-6 pr-2 text-sm font-medium text-cream backdrop-blur-sm transition-all hover:border-cream/60 hover:bg-cream/10';
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={base}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
         {inner}
       </a>
     );
   }
   return (
-    <Link href={href} className={base}>
+    <Link href={href} className={cls}>
       {inner}
     </Link>
   );
